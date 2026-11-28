@@ -20,7 +20,7 @@
     nome_em_uso: "Esse nome já tem conta. Escolha outro ou clique em Entrar.",
     login_invalido: "Nome ou senha incorretos.",
     sessao_expirada: "Sua sessão expirou. Entre de novo.",
-    so_mestre: "Só o mestre pode fazer isso.",
+    so_mestre: "Só o mestre pode fazer isso (ou é a ficha de outra pessoa).",
     convite_curto: "O código precisa ter pelo menos 4 caracteres."
   };
   const errText = e => { const m = String((e && e.message) || e || ""); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : "Não deu para falar com o servidor. Confira sua internet e tente de novo."; };
@@ -36,7 +36,7 @@
 
   /* ---------- sala em tempo real (Supabase Realtime) ---------- */
   const peer = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-  const subs = {}, docL = {}, peerL = [], refT = {}, lastSig = {};
+  const subs = {}, docL = {}, peerL = [], refT = {}, lastSig = {}, colL = {}, colSig = {}, colT = {};
   let ch = null, myP = {}, subscribed = false;
 
   function peersList() {
@@ -58,14 +58,14 @@
       if (typeof m.topic !== "string") return;
       (subs[m.topic] || []).forEach(f => { try { f({ topic: m.topic, data: m.data, by: m.by, peer: m.peer, isMe: false, sameTab: false, kind: "viewer", guest: false }); } catch (e) { console.error(e); } });
     });
-    ch.on("broadcast", { event: "doc" }, ({ payload }) => { const p = payload && payload.path; if (typeof p === "string" && docL[p]) refetch(p); });
+    ch.on("broadcast", { event: "doc" }, ({ payload }) => { const p = payload && payload.path; if (typeof p !== "string") return; if (docL[p]) refetch(p); const col = p.split("/")[0]; if (colL[col]) refetchCol(col); });
     ch.on("presence", { event: "sync" }, firePeers);
     ch.subscribe(st => {
-      if (st === "SUBSCRIBED") { subscribed = true; track(); Object.keys(docL).forEach(refetch); }
+      if (st === "SUBSCRIBED") { subscribed = true; track(); Object.keys(docL).forEach(refetch); Object.keys(colL).forEach(refetchCol); }
       else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") subscribed = false;
     });
     // rede de segurança: mensagens podem se perder, então relê o estado de tempos em tempos
-    setInterval(() => { if (document.visibilityState === "visible") Object.keys(docL).forEach(refetch); }, 15000);
+    setInterval(() => { if (document.visibilityState === "visible") { Object.keys(docL).forEach(refetch); Object.keys(colL).forEach(refetchCol); } }, 15000);
   }
 
   const snap = d => ({ exists: d !== null && d !== undefined, data: () => (d === null ? undefined : d), metadata: { fromCache: false } });
@@ -80,6 +80,15 @@
     }, 120);
   }
 
+  const colSnap = obj => { const docs = Object.entries(obj || {}).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, d]) => ({ id, exists: true, data: () => d, metadata: { fromCache: false, hasPendingWrites: false } })); return { docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: { fromCache: false, hasPendingWrites: false } }; };
+  function refetchCol(col) {
+    clearTimeout(colT[col]);
+    colT[col] = setTimeout(async () => {
+      let d; try { d = await rpc("mf_list", { p_token: S.token, p_prefix: col }); } catch (e) { (colL[col] || []).forEach(l => l.err && l.err(e)); return; }
+      const sig = JSON.stringify(d || {}); if (sig === colSig[col]) return; colSig[col] = sig;
+      (colL[col] || []).forEach(l => { try { l.fn(colSnap(d)); } catch (e) { console.error(e); } });
+    }, 150);
+  }
   const db = {
     doc: path => ({
       get: async () => snap(await rpc("mf_get", { p_token: S.token, p_path: path })),
@@ -88,11 +97,16 @@
         lastSig[path] = JSON.stringify(data);
         (docL[path] || []).forEach(l => { try { l.fn(snap(data)); } catch (e) {} });
         if (ch) ch.send({ type: "broadcast", event: "doc", payload: { path } }).catch(() => {});
+        const col = path.split("/")[0]; if (colL[col]) refetchCol(col);
       },
       onSnapshot: (fn, err) => {
         const l = { fn, err }; (docL[path] || (docL[path] = [])).push(l); delete lastSig[path]; refetch(path);
         return () => { docL[path] = (docL[path] || []).filter(x => x !== l); };
       }
+    }),
+    collection: path => ({
+      get: async () => colSnap(await rpc("mf_list", { p_token: S.token, p_prefix: path })),
+      onSnapshot: (fn, err) => { const l = { fn, err }; (colL[path] || (colL[path] = [])).push(l); delete colSig[path]; refetchCol(path); return () => { colL[path] = (colL[path] || []).filter(x => x !== l); }; }
     })
   };
 

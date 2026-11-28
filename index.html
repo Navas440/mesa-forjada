@@ -150,6 +150,7 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 .lb-req{display:grid;gap:8px}.lb-req li{list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;background:rgba(0,0,0,.3);padding:8px;border-radius:10px}
 .lb-req li span{flex:1 1 140px}.lb-req{margin:0;padding:0}
 .lb-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;color:#a9b3ab;font-size:14px}
+.lb-ficha{display:grid;gap:8px;padding:10px;border-radius:12px;background:rgba(63,208,192,.08);border:1px solid rgba(63,208,192,.3)}.lb-ficha .note{margin:0;color:#cfc8b8;font-size:14px}.lb-ficha:empty{display:none}
 .lb-foot input{width:18px;height:18px;accent-color:var(--acc)}
 #reqToast{position:fixed;right:16px;bottom:16px;z-index:12;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
 #reqToast .t{background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;display:grid;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -181,6 +182,7 @@ body.player .vx-gm{display:none!important}
     <button class="btn" id="scenes">Cenas</button>
     <button class="btn vx-gm" id="vxMestreBtn">Mestre: Vexon</button>
     <button class="btn" id="vxTermBtn">Estigma: Terminal</button>
+    <button class="btn" id="fichaBtn">Ficha</button>
     <button class="btn" id="lobbyBtn">Menu</button>
     <button class="btn" id="instApp" hidden style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">Instalar no PC</button>
   </div>
@@ -291,6 +293,7 @@ body.player .vx-gm{display:none!important}
     <label class="f">Nome da mesa<input type="text" id="lbName" maxlength="60" placeholder="Ex.: Campanha Setor 9"></label>
     <label class="f">Recado para os jogadores<input type="text" id="lbNote" maxlength="160" placeholder="Ex.: Sessão sexta 20h, tragam a ficha"></label>
     <button class="btn main" id="lbGMgo">Entrar como Mestre</button>
+    <div class="lb-ficha" id="lbFichaGM"></div>
     <button class="btn" id="lbGMpv">Entrar vendo como jogador</button>
     <div class="lb-row"><button class="btn" id="lbVxM">Abrir Mestre: Vexon</button><button class="btn" id="lbVxT">Abrir Estigma: Terminal</button></div>
    </div>
@@ -321,6 +324,7 @@ body.player .vx-gm{display:none!important}
     <div class="lb-me"><img id="lbPLav" alt=""><div><b id="lbPLname">Você</b><small>Jogador</small></div></div>
     <p class="lb-status" id="lbGMon"><i></i><span>Aguardando o mestre abrir a mesa</span></p>
     <p class="note" id="lbMine">Você ainda não tem personagem. Escolha um ao lado e o mestre aprova.</p>
+    <div class="lb-ficha" id="lbFicha"></div>
     <button class="btn main" id="lbPLgo">Entrar na mesa</button>
     <button class="btn" id="lbPLfp" hidden>Entrar na visão do personagem</button>
     <button class="btn" id="lbPLvx">Abrir Estigma: Terminal</button>
@@ -1055,7 +1059,7 @@ function endPtr(){if(painting){if(painting.changed)save();else undoStack.pop();p
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(!painting&&!dragMini)hover.visible=false});
 
-addEventListener('keydown',e=>{if(fp||regionMode||$('#lobby').classList.contains('on')||$('#vxView').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#mod').classList.contains('on'))return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(fp||regionMode||$('#lobby').classList.contains('on')||$('#vxView').classList.contains('on')||!!document.querySelector('#fxView.on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#mod').classList.contains('on'))return;const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(k==='f'&&selected){enterFP(selected);return}
   const map={b:'build',e:'erase',m:'mini',v:'move',r:'ruler',c:'camera',p:'ping'};if(map[k]){if(isGM()||['move','ruler','camera','ping'].includes(map[k]))setTool(map[k]);return}if(!isGM())return;
   if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1,ks=setKeys();if(ks[i]){setTile(ks[i]);setTool('build')}return}
@@ -1533,7 +1537,7 @@ function senderId(msg){return msg.by||MP.peerId[msg.peer]||null}
 function onMover(msg){const d=msg.data||{};if(msg.sameTab)return;if(typeof d.uid!=='string'||d.key!==curKey||!inX(d.x)||!inZ(d.z))return;const m=minis.find(t=>t.uid===d.uid);if(!m)return;
   const sid=senderId(msg);if(!(m.owner&&sid&&m.owner===sid)&&!(msg.isMe))return;const from={x:m.x,z:m.z};m.x=d.x;m.z=d.z;placeMini(m,0);
   const n=Math.max(Math.abs(m.x-from.x),Math.abs(m.z-from.z));if(n)evlog(`${m.name} andou ${n} ${n>1?'quadrados':'quadrado'} (${nameOf(sid)})`);if(isGM())save()}
-function onPV(msg){const d=msg.data||{};if(msg.sameTab||typeof d.uid!=='string')return;const m=minis.find(t=>t.uid===d.uid);if(!m)return;const sid=senderId(msg);if(!(m.owner&&sid===m.owner))return;m.hp=clampInt(d.hp,0,999);buildMini(m);if(selected===m)select(m);if(isGM())save()}
+function onPV(msg){const d=msg.data||{};if(msg.sameTab||typeof d.uid!=='string')return;const m=minis.find(t=>t.uid===d.uid);if(!m)return;const sid=senderId(msg);if(!(m.owner&&sid===m.owner))return;m.hp=clampInt(d.hp,0,999);if(d.hpMax!=null)m.hpMax=clampInt(d.hpMax,0,999);buildMini(m);if(selected===m)select(m);if(isGM())save()}
 function onDado(msg){if(msg.sameTab)return;const d=msg.data||{};if(typeof d.name!=='string')return;const rolls=Array.isArray(d.rolls)?d.rolls.slice(0,10).map(n=>clampInt(n,1,100)):[];const sides=[4,6,8,10,12,20,100].includes(+d.sides)?+d.sides:20;
   rolls.forEach((v,i)=>throwDie(sides,v,i,rolls.length));const who=nameOf(senderId(msg))||'Alguém';setTimeout(()=>log(`${who}: ${String(d.name).slice(0,30)}${rolls.length>1?` [${rolls.join(', ')}]`:''}`,clampInt(d.total,-99,999),d.cls==='crit'?'crit':d.cls==='fail'?'fail':''),1150)}
 const pings=[];
@@ -1672,10 +1676,18 @@ const VX=(function(){const view=$('#vxView'),fr=$('#vxFrame'),msg=$('#vxMsg');le
  $('#lbVxM').addEventListener('click',()=>{LB.hide();open('mestre','lobby')});$('#lbVxT').addEventListener('click',()=>{LB.hide();open('terminal','lobby')});
  $('#lbPLvx').addEventListener('click',()=>{LB.hide();open('terminal','lobby')});
  return{open,close}})();
+
+/* ---------- ponte para a ficha de personagem (ficha/ficha.js) ---------- */
+window.MFBridge={online:()=>MP.online,db:()=>MP.db,myId:()=>MP.myId,isGM:()=>isGM(),nameOf:id=>nameOf(id),
+ mesaNome:()=>($('#lbTable').textContent||'').trim(),showLobby:()=>LB.show(),hideLobby:()=>LB.hide(),
+ roll:(name,rolls,total,sides,cls)=>{const n=String(name).slice(0,60);log(n+(rolls.length>1?` [${rolls.join(', ')}]`:''),rolls.length?total:null,cls);if(MP.room&&MP.online)MP.room.emit('dado',{name:n,rolls,total,cls,sides}).catch(()=>{})},
+ setHP:(hp,hpMax)=>{if(!MP.online||!MP.myId)return;minis.filter(m=>m.owner===MP.myId).forEach(m=>{const h=clampInt(hp,0,999),mx=clampInt(hpMax,0,999);if(m.hp===h&&m.hpMax===mx)return;m.hp=h;m.hpMax=mx;buildMini(m);if(selected===m)select(m);if(isGM())save();else if(MP.room)MP.room.emit('pv',{uid:m.uid,hp:h,hpMax:mx}).catch(()=>{})})},
+ setHPFor:(pid,hp,hpMax)=>{if(!isGM())return;let ch=false;minis.filter(m=>m.owner===pid).forEach(m=>{const h=clampInt(hp,0,999),mx=clampInt(hpMax,0,999);if(m.hp===h&&m.hpMax===mx)return;m.hp=h;m.hpMax=mx;buildMini(m);ch=true});if(ch)save()}};
+$('#fichaBtn').addEventListener('click',()=>{if(window.FICHA)FICHA.open()});
 function onPedido(msg){if(isGM())LB.onReq(msg)}
 function onResposta(msg){if(!isGM())LB.onResp(msg.data||{})}
 setTimeout(async()=>{const t=setTimeout(()=>{if(!MP.online&&!WEB)LB.setMode('local')},12000);try{await initOnline()}catch(e){}clearTimeout(t);
-  if(MP.online){await LB.me();LB.setMode(isGM()?'gm':'pl')}else LB.setMode('local')},0);
+  if(MP.online){await LB.me();LB.setMode(isGM()?'gm':'pl')}else LB.setMode('local');if(window.FICHA)FICHA.init()},0);
 
 /* ---------- PRÉDIOS PROCEDURAIS: cada endereço gera um prédio único ---------- */
 const PFAC=seeded(9001,()=>{const L=[];
@@ -1966,5 +1978,7 @@ async function initDesk(){if(!window.claude||!window.claude.use)return;const des
 initDesk();
 })();
 </script>
+<script src="ficha/vexon-dados.js"></script>
+<script src="ficha/ficha.js"></script>
 </body>
 </html>
