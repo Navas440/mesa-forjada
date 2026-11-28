@@ -1650,7 +1650,7 @@ const VX=(function(){const view=$('#vxView'),fr=$('#vxFrame'),msg=$('#vxMsg');le
  async function loadPainel(){if(painel)return painel;if(!MP.online||!MP.db)throw new Error('offline');
    const kd=await MP.db.doc('mestre/chave').get();if(!kd.exists||typeof kd.data().k!=='string')throw new Error('vazio');
    const raw=Uint8Array.from(atob(kd.data().k),c=>c.charCodeAt(0));
-   const r=await fetch('estigma/painel.enc',{cache:'no-cache'});if(!r.ok)throw new Error('arquivo');const buf=new Uint8Array(await r.arrayBuffer());
+   const r=await fetch('estigma/painel.txt',{cache:'no-cache'});if(!r.ok)throw new Error('arquivo');const buf=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));
    const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
    return painel=new TextDecoder().decode(pt)}
