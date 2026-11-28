@@ -851,11 +851,14 @@ CH.push({id:'prismatica',n:'Prismática',r:'Naya Varkos',g:'Aliados',ring:'#c9d4
  {id:'anciao_gelo',n:'Ancião do Gelo',r:'Os Anciões',g:'Vilões',ring:'#9fe6ff',bio:'Senhor do zero absoluto, envolto em gelo e dados congelados.',make:()=>fig({c:'#9fc8e0',skin:'#cfe6f2'})},
  {id:'anciao_fogo',n:'Ancião do Fogo',r:'Os Anciões',g:'Vilões',ring:'#ff7a2a',bio:'Corpo de rocha vulcânica com veios de lava e braços de fogo.',make:()=>fig({c:'#2a1a14',skin:'#3a2018'})},
  {id:'anciao_sombras',n:'Ancião das Sombras',r:'Os Anciões',g:'Vilões',ring:'#a259ff',bio:'Manto feito da matéria do vazio e uma máscara branca sem expressão.',make:()=>fig({c:'#141218',skin:'#e8e8ea'})});
-const ARTS=new Set(['anciao_fogo','anciao_gelo','anciao_sombras','astraea','astrion','basalt','basalt_estrela','censora','dandara','eclipsa','eter','glitch','graomestre','huntress','inti','jarina','kaeger','krakaboom','kuaracy','markhan','noctark','noctis','omnitek','prismatica','regente','rexterrum','rook','senthros','singularity','supressor','synapse','tupane','verity','volkov']);
+CH.push({id:'theron',n:'Theron',r:'O Clarão da Justiça',g:'Força-Tarefa Estigma',ring:'#9fd3ff',hp:52,bio:'Arconte da Ordem de Fulgur e comandante de campo da Força-Tarefa. Relâmpagos correm pelas veias do pescoço e das mãos.',make:()=>fig({c:'#e8e4da',skin:'#c9a68a'})},
+ {id:'vesper',n:'Vesper',r:'O Rei Louco',g:'Força-Tarefa Estigma',ring:'#b26bff',hp:85,secret:1,bio:'Cabelos prateados, taça de vinho na mão e um trono de cristal negro que flutua sobre Vexon City.',make:()=>fig({c:'#1a1220',skin:'#e6d9d0'})},
+ {id:'vagoz',n:'Vagoz',r:'Algoz cibernético',g:'Força-Tarefa Estigma',ring:'#ff6a2a',hp:105,size:1.6,secret:1,bio:'Uma plataforma de guerra de metal incandescente, com um relógio no peito e um olho vermelho que não pisca.',make:()=>fig({c:'#2a1a14',skin:'#5a3a2a'})});
+const ARTS=new Set(['anciao_fogo','anciao_gelo','anciao_sombras','astraea','astrion','basalt','basalt_estrela','censora','dandara','eclipsa','eter','glitch','graomestre','huntress','inti','jarina','kaeger','krakaboom','kuaracy','markhan','noctark','noctis','omnitek','prismatica','regente','rexterrum','rook','senthros','singularity','supressor','synapse','tupane','verity','volkov','theron','vesper','vagoz']);
 CH.forEach(c=>{if(ARTS.has(c.id))c.art=c.id});
 const CHMAP=Object.fromEntries(CH.map(c=>[c.id,c]));
-const GROUPS=['Quinteto Vexon','Núcleo Jovem Vex','Aliados','Vilões','Tropas'];
-const TL=new THREE.TextureLoader(),ARTC={},CARD=new Set(['graomestre','regente','verity']);
+const GROUPS=['Força-Tarefa Estigma','Quinteto Vexon','Núcleo Jovem Vex','Aliados','Vilões','Tropas'];
+const TL=new THREE.TextureLoader(),ARTC={},CARD=new Set(['graomestre','regente','verity','theron','vesper','vagoz']);
 function artTex(n){if(ARTC[n])return ARTC[n];const t=TL.load('chars/'+n+'.webp',()=>minis.forEach(m=>{if(m.fixAspect&&m.preset&&CHMAP[m.preset].art===n){m.fixAspect();m.fixAspect=null}}));t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.keep=1;return ARTC[n]=t}
 function plaqueTex(text,col){const c=cnv(256,48),G=c.getContext('2d');G.fillStyle='#0b0e1e';G.fillRect(0,0,256,48);G.strokeStyle=col;G.lineWidth=3;G.strokeRect(3,3,250,42);G.fillStyle='#dff2ff';G.font=`bold ${Math.min(26,380/Math.max(6,text.length))|0}px sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillText(text.toUpperCase(),128,25);return ctex(c)}
 function standee(pre,m){const f=new THREE.Group(),col=new THREE.Color(m.color);
@@ -1038,7 +1041,7 @@ function brush(c){if(tool==='build'){const k=ck(c.x,c.z);if(painting.set.has(k))
 cv.addEventListener('pointerdown',e=>{if(fp||regionMode||e.button!==0||tool==='camera')return;if(e.altKey){const c=hitCell(e);if(c)sendPing(c.x,c.z);return}
   if(tool==='build'||tool==='erase'){const c=hitCell(e);if(!c)return;before();painting={set:new Set(),changed:false};cv.setPointerCapture(e.pointerId);brush(c);return}
   if(tool==='mini'){const m=hitMini(e);if(m){select(m);return}const c=hitCell(e);if(!c)return;before();let o;
-    if(mTab==='vex'){const pre=CHMAP[curChar];o={preset:pre.id,name:uniqueName(pre.n),color:pre.ring,x:c.x,z:c.z,size:1}}else o={name:uniqueName($('#mName').value.trim().slice(0,24)||'Criatura'),color:$('#mColor').value,x:c.x,z:c.z,size:$('#mSize').value};
+    if(mTab==='vex'){const pre=CHMAP[curChar];o={preset:pre.id,name:uniqueName(pre.n),color:pre.ring,x:c.x,z:c.z,size:pre.size||1,hp:pre.hp||0,hpMax:pre.hp||0,hidden:!!pre.secret}}else o={name:uniqueName($('#mName').value.trim().slice(0,24)||'Criatura'),color:$('#mColor').value,x:c.x,z:c.z,size:$('#mSize').value};
     select(addMini(o));evlog(`${o.name} entrou na mesa`);save();return}
   if(tool==='ping'){const c=hitCell(e);if(c)sendPing(c.x,c.z);return}
   if(tool==='move'){const m=hitMini(e);select(m);if(!m){if(isGM())selBld(hitAnyBuilding(e));return}if(!owns(m))return;selBld(null);before();dragMini=m;dragFrom={x:m.x,z:m.z};cv.setPointerCapture(e.pointerId);placeMini(m,.4);return}
