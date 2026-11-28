@@ -154,6 +154,17 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 #reqToast{position:fixed;right:16px;bottom:16px;z-index:12;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
 #reqToast .t{background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;display:grid;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #reqToast .t .lb-row .btn{min-height:36px}
+
+/* apps da campanha (Mestre: Vexon e Estigma: Terminal) */
+body.player .vx-gm{display:none!important}
+.vxview{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;background:#06080a}
+.vxview.on{display:flex}
+.vxbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0d1214;border-bottom:1px solid rgba(255,255,255,.12);color:#efe9dc}
+.vxbar b{font:700 17px "Alegreya SC",serif;flex:1}
+.vxbar .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#efe9dc}
+.vxbar .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.vxview iframe{flex:1;width:100%;border:0;background:#06080a}
+.vxmsg{flex:1;display:grid;place-items:center;color:#cfc8b8;padding:24px;text-align:center;font-size:17px}
 </style>
 </head>
 <body>
@@ -168,6 +179,8 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
     <button class="btn" id="undo">Desfazer</button>
     <button class="btn" id="io">Salvar / carregar</button>
     <button class="btn" id="scenes">Cenas</button>
+    <button class="btn vx-gm" id="vxMestreBtn">Mestre: Vexon</button>
+    <button class="btn" id="vxTermBtn">Estigma: Terminal</button>
     <button class="btn" id="lobbyBtn">Menu</button>
     <button class="btn" id="instApp" hidden style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">Instalar no PC</button>
   </div>
@@ -279,6 +292,7 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
     <label class="f">Recado para os jogadores<input type="text" id="lbNote" maxlength="160" placeholder="Ex.: Sessão sexta 20h, tragam a ficha"></label>
     <button class="btn main" id="lbGMgo">Entrar como Mestre</button>
     <button class="btn" id="lbGMpv">Entrar vendo como jogador</button>
+    <div class="lb-row"><button class="btn" id="lbVxM">Abrir Mestre: Vexon</button><button class="btn" id="lbVxT">Abrir Estigma: Terminal</button></div>
    </div>
    <div class="lb-card">
     <h3>Convidar amigos</h3>
@@ -309,6 +323,7 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
     <p class="note" id="lbMine">Você ainda não tem personagem. Escolha um ao lado e o mestre aprova.</p>
     <button class="btn main" id="lbPLgo">Entrar na mesa</button>
     <button class="btn" id="lbPLfp" hidden>Entrar na visão do personagem</button>
+    <button class="btn" id="lbPLvx">Abrir Estigma: Terminal</button>
     <p class="note" id="lbPerm" hidden></p>
    </div>
    <div class="lb-card">
@@ -326,6 +341,7 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
  </div>
 </div>
 <div id="reqToast" aria-live="polite"></div>
+<div class="vxview" id="vxView" role="dialog" aria-modal="true" aria-labelledby="vxTitle"><div class="vxbar"><b id="vxTitle"></b><button class="btn" id="vxReload">Recarregar</button><button class="btn main" id="vxClose">Voltar à mesa</button></div><div class="vxmsg" id="vxMsg" hidden></div><iframe id="vxFrame" title="App da campanha"></iframe></div>
 <div class="modal" id="mod" role="dialog" aria-modal="true"><div class="box"><h3 id="modT"></h3><div id="modB"></div><div class="acts" id="modA"></div></div></div>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -1036,7 +1052,7 @@ function endPtr(){if(painting){if(painting.changed)save();else undoStack.pop();p
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(!painting&&!dragMini)hover.visible=false});
 
-addEventListener('keydown',e=>{if(fp||regionMode||$('#lobby').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#mod').classList.contains('on'))return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(fp||regionMode||$('#lobby').classList.contains('on')||$('#vxView').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#mod').classList.contains('on'))return;const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(k==='f'&&selected){enterFP(selected);return}
   const map={b:'build',e:'erase',m:'mini',v:'move',r:'ruler',c:'camera',p:'ping'};if(map[k]){if(isGM()||['move','ruler','camera','ping'].includes(map[k]))setTool(map[k]);return}if(!isGM())return;
   if(/^[0-9]$/.test(k)){const i=k==='0'?9:+k-1,ks=setKeys();if(ks[i]){setTile(ks[i]);setTool('build')}return}
@@ -1627,6 +1643,32 @@ const LB=(function(){const el=$('#lobby');let mode='load',reqs=[],asked=null,las
  async function me(){if(!MP.user)return;let v=null;try{v=await MP.user.me()}catch(e){}if(!v)return;const nm=v.name||'Você';['GM','PL'].forEach(k=>{$('#lb'+k+'name').textContent=nm;$('#lb'+k+'av').src=v.avatarUrl})}
  function render(){if(WEB&&window.MF_CONVITE){$('#lbCode').hidden=false;$('#lbCodeV').textContent=window.MF_CONVITE}head();if(mode==='gm'){renderReqs();people()}if(mode==='pl')people()}
  return{show,hide,setMode,setInfo,people,chars,onReq,onResp,me,get mode(){return mode}}})();
+
+/* ---------- apps da campanha: Mestre: Vexon (só mestre, vem do banco protegido) e Estigma: Terminal ---------- */
+const VX=(function(){const view=$('#vxView'),fr=$('#vxFrame'),msg=$('#vxMsg');let cur=null,painel=null,back=null;
+ function say(t){msg.hidden=!t;msg.textContent=t||'';fr.hidden=!!t}
+ async function loadPainel(){if(painel)return painel;if(!MP.online||!MP.db)throw new Error('offline');
+   const kd=await MP.db.doc('mestre/chave').get();if(!kd.exists||typeof kd.data().k!=='string')throw new Error('vazio');
+   const raw=Uint8Array.from(atob(kd.data().k),c=>c.charCodeAt(0));
+   const r=await fetch('estigma/painel.enc',{cache:'no-cache'});if(!r.ok)throw new Error('arquivo');const buf=new Uint8Array(await r.arrayBuffer());
+   const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+   return painel=new TextDecoder().decode(pt)}
+ async function open(which,from){back=from||null;cur=which;view.classList.add('on');$('#vxTitle').textContent=which==='mestre'?'Mestre: Vexon':'Estigma: Terminal';
+   if(which==='terminal'){say('');if(fr.dataset.k!=='terminal'){fr.removeAttribute('srcdoc');fr.src='estigma/terminal.html';fr.dataset.k='terminal'}}
+   else{if(!isGM()){say('Só o mestre abre este painel.');return}
+     if(fr.dataset.k==='mestre'){say('');}else{say('Carregando o painel do mestre…');
+       try{const h=await loadPainel();if(cur!=='mestre')return;fr.removeAttribute('src');fr.srcdoc=h;fr.dataset.k='mestre';say('')}
+       catch(e){say(e.message==='offline'?'O painel do mestre fica guardado no banco protegido da mesa. Entre online como mestre para abrir.':'Não encontrei o painel do mestre no banco. Peça ao Claude para sincronizar o "Mestre: Vexon".')}}}
+   setTimeout(()=>$('#vxClose').focus(),30)}
+ function close(){view.classList.remove('on');if(back==='lobby')LB.show()}
+ $('#vxClose').addEventListener('click',close);
+ $('#vxReload').addEventListener('click',()=>{const w=cur;if(w==='mestre')painel=null;fr.dataset.k='';fr.removeAttribute('src');fr.removeAttribute('srcdoc');open(w,back)});
+ view.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ $('#vxMestreBtn').addEventListener('click',()=>open('mestre'));$('#vxTermBtn').addEventListener('click',()=>open('terminal'));
+ $('#lbVxM').addEventListener('click',()=>{LB.hide();open('mestre','lobby')});$('#lbVxT').addEventListener('click',()=>{LB.hide();open('terminal','lobby')});
+ $('#lbPLvx').addEventListener('click',()=>{LB.hide();open('terminal','lobby')});
+ return{open,close}})();
 function onPedido(msg){if(isGM())LB.onReq(msg)}
 function onResposta(msg){if(!isGM())LB.onResp(msg.data||{})}
 setTimeout(async()=>{const t=setTimeout(()=>{if(!MP.online&&!WEB)LB.setMode('local')},12000);try{await initOnline()}catch(e){}clearTimeout(t);

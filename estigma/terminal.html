@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estigma: Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Share+Tech+Mono" rel="stylesheet">
+<style>
+/*
+VOICE: o datapad dos agentes da Força-Tarefa Estigma, cyberpunk sombrio, frio e urgente.
+IDEA: o console da E.D.E.N. visto dentro do camburão voador: luz vermelha de alerta, hologramas ciano, chuva ácida e néon na neblina.
+PICTURE: as ferramentas são a imagem; painéis com cantos cortados, scanlines, LED vermelho do implante pulsando no título.
+COLOUR and TYPE: asfalto #08080b, vermelho tático, ciano holográfico, violeta Quasiluz, amarelo de fita de perigo; Chakra Petch + Barlow + Share Tech Mono.
+LAYOUT: grupos no topo, cenas em subnavegação, conteúdo à esquerda, mesa à direita; no celular a mesa vira gaveta.
+*/
+:root{color-scheme:dark;--bg:#08080b;--bg2:#0d0d12;--panel:#111118;--panel2:#181822;--line:#272733;--ink:#e6e8ef;--mute:#8d90a3;--bio:#22e1ff;--bronze:#ff3354;--coral:#ff3354;--gold:#e9ff3b;--vio:#a37bff;--cut:12px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+  radial-gradient(900px 500px at 92% -8%,rgba(255,51,84,.16),transparent 60%),
+  radial-gradient(800px 500px at -5% 10%,rgba(34,225,255,.10),transparent 60%),
+  radial-gradient(1000px 700px at 50% 120%,rgba(163,123,255,.10),transparent 60%),
+  var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(22px,3.4vw,34px);color:var(--ink);display:flex;align-items:center;gap:10px}
+h1 b{color:var(--bronze);font-weight:700}
+h2{font-size:clamp(22px,2.8vw,30px);color:var(--ink);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line);position:relative}
+h2::after{content:"";position:absolute;left:0;bottom:-1px;width:64px;height:2px;background:var(--bronze);box-shadow:0 0 12px var(--bronze)}
+h3{font-size:19px;color:var(--ink)}
+h4{margin:18px 0 6px;font-size:14px;color:var(--bio);font-weight:700;font-family:"Chakra Petch",sans-serif}
+p{margin:0 0 10px}
+a{color:var(--bio)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.led{width:10px;height:10px;border-radius:50%;background:var(--bronze);box-shadow:0 0 10px var(--bronze),0 0 22px var(--bronze);flex:none;animation:led 2.4s ease-in-out infinite}
+@keyframes led{50%{opacity:.35;box-shadow:0 0 4px var(--bronze)}}
+.top{position:sticky;top:0;z-index:20;background:rgba(8,8,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(255,51,84,.25)}
+.bar{display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px) 6px;flex-wrap:wrap}
+.bar small{color:var(--mute);font-family:"Share Tech Mono",monospace;font-size:13px}
+.rd{margin-left:auto;display:flex;gap:14px;align-items:center;color:var(--mute);font-size:14px;font-family:"Share Tech Mono",monospace}
+.rd b{color:var(--gold);font-size:20px;text-shadow:0 0 10px rgba(233,255,59,.5)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(3vw,14px) 6px}
+nav a{flex:none;text-decoration:none;color:var(--mute);padding:7px 14px;font-weight:600;font-size:15px;font-family:"Chakra Petch",sans-serif;border:1px solid transparent;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+nav a.on{color:#08080b;background:var(--bronze);box-shadow:0 0 18px rgba(255,51,84,.5)}
+nav a:hover:not(.on){color:var(--ink);background:var(--panel2)}
+.sub{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,14px) 10px}
+.sub a{flex:none;text-decoration:none;color:var(--mute);font-size:14px;padding:4px 10px;border:1px solid var(--line);font-family:"Chakra Petch",sans-serif}
+.sub a.on,.sub a:hover{color:var(--bio);border-color:var(--bio);box-shadow:0 0 10px rgba(34,225,255,.25) inset}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:22px max(3vw,14px) 120px;max-width:1440px;margin:0 auto}
+.grp{display:none}.grp.on{display:block;animation:rise .3s ease}
+section{padding-bottom:30px;margin-bottom:30px;border-bottom:1px dashed var(--line)}
+section:last-child{border-bottom:0}
+@keyframes rise{from{opacity:0;transform:translateY(6px);filter:blur(2px)}}
+@media(prefers-reduced-motion:reduce){.grp.on{animation:none}.led{animation:none}}
+.read{background:linear-gradient(135deg,rgba(163,123,255,.10),rgba(17,17,24,.9));border-left:2px solid var(--vio);padding:16px 18px;margin:12px 0 16px;font-size:17px;max-width:72ch}
+.read::before{content:"Ler em voz alta";display:block;font-size:12px;color:var(--vio);font-weight:700;margin-bottom:6px;font-family:"Share Tech Mono",monospace}
+.read.holo{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:14px;border-left-color:var(--bio);background:linear-gradient(135deg,rgba(34,225,255,.10),rgba(17,17,24,.9)),repeating-linear-gradient(0deg,rgba(34,225,255,.05) 0 1px,transparent 1px 3px);color:#c9f6ff;text-shadow:0 0 6px rgba(34,225,255,.35)}
+.read.holo::before{content:"Holograma";color:var(--bio)}
+.read.voz{border-left-color:var(--bronze);background:linear-gradient(135deg,rgba(255,51,84,.10),rgba(17,17,24,.9))}
+.read.voz::before{content:"Voz de NPC";color:var(--bronze)}
+.gm{background:#101006;border:1px solid #3b3d12;border-left:6px solid transparent;border-image:repeating-linear-gradient(45deg,var(--gold) 0 8px,#111 8px 16px) 6;padding:14px 16px;margin:12px 0;max-width:72ch}
+.gm::before{content:"Registro do Esquadrão";display:block;font-size:12px;color:var(--gold);font-weight:700;margin-bottom:6px;font-family:"Share Tech Mono",monospace}
+.warn{background:rgba(255,51,84,.08);border:1px solid rgba(255,51,84,.45);padding:12px 14px;margin:12px 0;max-width:72ch}
+.warn b{color:var(--coral)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:14px}
+.sb,.box,.st,.npc,.c,.branch>div{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.sb{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-top:2px solid var(--bronze);padding:16px}
+.sb .tag{color:var(--mute);font-size:14px;margin:4px 0 10px;font-family:"Share Tech Mono",monospace}
+.core{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.core div{background:var(--bg2);border:1px solid var(--line);padding:6px 10px;font-size:15px;font-family:"Share Tech Mono",monospace}
+.core b{color:var(--bronze);margin-right:6px;font-size:13px}
+.attrs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.attrs button{background:var(--bg2);border:1px solid var(--line);padding:6px 2px;text-align:center;font-size:14px;line-height:1.2;font-family:"Share Tech Mono",monospace}
+.attrs button b{display:block;font-size:11px;color:var(--mute)}
+.attrs button:hover:not(:disabled){border-color:var(--bio);color:var(--bio);box-shadow:0 0 10px rgba(34,225,255,.25)}
+.attrs button:disabled{opacity:.4;cursor:default}
+.kv{font-size:15px;margin:4px 0}.kv b{color:var(--bronze)}
+.act{border-top:1px solid var(--line);padding:8px 0 2px;font-size:15px}
+.r{background:rgba(34,225,255,.08);border:1px solid rgba(34,225,255,.45);color:var(--bio);padding:1px 8px;font-weight:700;font-size:14px;white-space:nowrap;margin:0 2px;font-family:"Share Tech Mono",monospace}
+.r:hover{background:var(--bio);color:#08080b;box-shadow:0 0 14px var(--bio)}
+.calc{color:var(--mute);font-size:12px}
+.sks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.sks button{background:var(--bg2);border:1px solid var(--line);padding:3px 8px;font-size:13px;color:var(--mute)}
+.sks button.p{color:var(--ink);border-color:rgba(34,225,255,.5)}
+.sks button:hover{border-color:var(--bio);color:var(--bio)}
+.inv{columns:2 180px;font-size:14px;margin:4px 0 0;padding-left:18px;color:var(--mute)}
+.inv li{break-inside:avoid;margin-bottom:3px}
+.sb.pcs{border-top-color:var(--bio)}
+.btn{background:var(--panel2);border:1px solid var(--line);padding:10px 14px;min-height:44px;font-weight:600;font-family:"Chakra Petch",sans-serif;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.btn:hover{border-color:var(--bio);color:var(--bio)}
+.btn.pri{background:var(--bio);color:#08080b;border-color:var(--bio);box-shadow:0 0 16px rgba(34,225,255,.45)}
+.btn.pri:hover{color:#08080b;filter:brightness(1.1)}
+.btn.bz{background:rgba(255,51,84,.10);border-color:rgba(255,51,84,.55);color:#ff8095}
+.btn.bz:hover{background:var(--bronze);color:#08080b}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number],select,textarea{background:var(--bg2);border:1px solid var(--line);padding:8px 10px;font-size:16px;min-height:40px;font-family:"Share Tech Mono",monospace;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--bio);outline:none;box-shadow:0 0 0 1px var(--bio),0 0 14px rgba(34,225,255,.25)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.st{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:14px}
+.st h3{font-size:16px;color:var(--bronze);margin-bottom:6px}
+.st .big{font-family:"Chakra Petch",sans-serif;font-size:44px;color:var(--gold);line-height:1;text-shadow:0 0 16px rgba(233,255,59,.4)}
+.meter{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:10px 0}
+.meter i{height:14px;background:var(--panel2);transform:skewX(-18deg)}
+.meter i.on{background:var(--gold);box-shadow:0 0 8px rgba(233,255,59,.6)}
+.tag2{display:inline-block;font-size:13px;padding:2px 8px;margin:2px 4px 2px 0;font-family:"Share Tech Mono",monospace}
+.tag2.ok{background:rgba(34,225,255,.12);color:var(--bio)}.tag2.no{background:rgba(255,51,84,.14);color:var(--coral)}.tag2.au{background:rgba(233,255,59,.12);color:var(--gold)}
+.tl{list-style:none;margin:12px 0;padding:0 0 0 22px;border-left:1px solid var(--line);max-width:76ch}
+.tl li{position:relative;margin-bottom:16px}
+.tl li::before{content:"";position:absolute;left:-28px;top:6px;width:11px;height:11px;background:var(--panel2);border:1px solid var(--line);transform:rotate(45deg)}
+.tl li.done::before{background:var(--bio);border-color:var(--bio);box-shadow:0 0 8px var(--bio)}
+.tl li.here::before{background:var(--bronze);border-color:var(--bronze);box-shadow:0 0 14px var(--bronze)}
+.tl li b{color:var(--ink)}
+.tl .ato{font-family:"Chakra Petch",sans-serif;color:var(--bio);font-size:15px;margin:22px 0 8px -22px;padding-left:22px;font-weight:700}
+.tl .ato::before{display:none}
+.tl .here-l{color:var(--bronze);font-weight:700;font-size:14px;font-family:"Share Tech Mono",monospace}
+.runes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:520px;margin:16px 0}
+.rune{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#1a1a26,#0b0b10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;transition:.25s;color:var(--mute)}
+.rune svg{width:44%;height:auto}
+.rune small{font-size:13px;font-weight:600;font-family:"Share Tech Mono",monospace}
+.rune.lit{border-color:var(--bio);color:var(--bio);box-shadow:0 0 26px -4px var(--bio),inset 0 0 18px rgba(34,225,255,.25)}
+.rune.err{border-color:var(--coral);color:var(--coral);box-shadow:0 0 30px var(--coral);background:#2a0810}
+.rune.win{border-color:var(--gold);color:var(--gold);box-shadow:0 0 34px -2px var(--gold),inset 0 0 20px rgba(233,255,59,.25)}
+.seq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.seq span{padding:4px 10px;border:1px solid var(--line);font-size:14px;color:var(--mute);font-family:"Share Tech Mono",monospace}
+.seq span.done{background:var(--bio);color:#08080b;border-color:var(--bio)}
+.cbt{display:grid;gap:10px;margin-top:14px}
+.c{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:3px solid var(--bronze);padding:12px 14px;display:grid;gap:8px}
+.c.turn{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 20px rgba(233,255,59,.15)}
+.c.dead{opacity:.4;filter:grayscale(.7)}
+.c.pc{border-left-color:var(--bio)}
+.c.ally{border-left-color:var(--vio)}
+.c.lair{background:#160a06;border-left-color:#ff7a1a}
+.ch{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ch h3{font-size:17px;flex:1}
+.ini{width:64px}
+.hpb{height:8px;background:#2a0810;overflow:hidden;display:flex}
+.hpb i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--bio));box-shadow:0 0 10px rgba(34,225,255,.5);transition:width .3s}
+.hpb i.t{background:var(--vio)}
+.hpin{width:76px}.dmg{width:70px}
+.pill{font-size:13px;padding:3px 8px;background:var(--bg2);border:1px solid var(--line);color:var(--mute);white-space:nowrap;font-family:"Share Tech Mono",monospace}
+.pill.ok{color:var(--bio);border-color:rgba(34,225,255,.4)}.pill.no{color:var(--coral);border-color:rgba(255,51,84,.5)}.pill.au{color:var(--gold);border-color:rgba(233,255,59,.4)}
+.x{background:none;border:0;color:var(--mute);font-size:22px;min-width:36px;min-height:36px}
+.x:hover{color:var(--coral)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--bronze);font-weight:600;font-size:13px;font-family:"Share Tech Mono",monospace}
+tbody tr:hover{background:rgba(34,225,255,.04)}
+td.n{white-space:nowrap}
+.qa td:first-child{color:var(--mute);width:38%}
+.qa td:nth-child(2){color:#ffd0d8}
+.qa small{display:block;color:var(--mute);font-size:13px}
+.npcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px;align-items:start}
+.npc{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:14px}
+.npc h3{font-size:18px;color:var(--ink)}
+.npc .role{color:var(--mute);font-size:14px;margin:2px 0 8px;font-family:"Share Tech Mono",monospace}
+.npc p{font-size:15px}.npc b{color:var(--bio)}
+.npc q{display:block;font-style:italic;border-left:2px solid var(--bronze);padding-left:10px;margin-top:8px;color:#ffc2cc;font-size:15px}
+.branch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.branch>div{background:var(--bg2);border:1px solid var(--line);padding:14px}
+.branch h3{font-size:17px;color:var(--bio);margin-bottom:6px}
+aside{position:sticky;top:var(--hh,150px);align-self:start;display:grid;gap:14px;max-height:calc(100vh - var(--hh,150px) - 16px);overflow:auto}
+.box{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:14px}
+.box h3{font-size:16px;margin-bottom:10px;color:var(--bronze)}
+.dice{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dice button{min-height:44px;background:var(--bg2);border:1px solid var(--line);font-weight:700;font-family:"Share Tech Mono",monospace}
+.dice button:hover{border-color:var(--bio);color:var(--bio);box-shadow:0 0 12px rgba(34,225,255,.3)}
+.mode{display:flex;gap:4px;margin:8px 0}
+.mode button{flex:1;min-height:36px;font-size:13px;background:var(--bg2);border:1px solid var(--line)}
+.mode button.on{background:var(--bronze);color:#08080b;border-color:var(--bronze);font-weight:700}
+.last{font-family:"Chakra Petch",sans-serif;font-size:48px;color:var(--gold);text-align:center;line-height:1;margin:8px 0 2px;text-shadow:0 0 18px rgba(233,255,59,.45)}
+.lastl{text-align:center;color:var(--mute);font-size:13px;min-height:18px;font-family:"Share Tech Mono",monospace}
+.log{list-style:none;margin:8px 0 0;padding:0;font-size:14px;max-height:200px;overflow:auto}
+.log li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.log li b{color:var(--ink);font-size:16px;min-width:30px;text-align:right;font-family:"Share Tech Mono",monospace}
+.log li span{flex:1;color:var(--mute)}
+.log li small{color:var(--mute);font-size:12px}
+.log li.crit b{color:var(--gold)}.log li.fail b{color:var(--coral)}
+.log li.note span{color:#ff8095}
+textarea{width:100%;min-height:140px;resize:vertical}
+.rem{font-size:15px;margin:0;padding-left:18px}.rem li{margin-bottom:6px}.rem li::marker{color:var(--bronze)}
+.fab{display:none}
+@media(max-width:1000px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:70vh;background:var(--bg);border-top:1px solid var(--bronze);padding:14px;z-index:30;transform:translateY(105%);transition:transform .25s}
+ aside.open{transform:none}
+ .fab{display:block;position:fixed;right:16px;bottom:16px;z-index:31;background:var(--gold);color:#08080b;border:0;padding:14px 20px;font-weight:700;font-family:"Chakra Petch",sans-serif;box-shadow:0 0 22px rgba(233,255,59,.45);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+}
+@media(max-width:600px){.bar small{display:none}.bar{padding-top:8px;gap:8px}h1{font-size:20px}.attrs{grid-template-columns:repeat(3,minmax(0,1fr))}.runes{gap:10px}.rd{margin-left:0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--bronze);font-family:"Share Tech Mono",monospace;font-size:12px}}
+.eds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0}
+.ed{text-align:left;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:12px;display:grid;gap:4px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.ed b{font-family:"Chakra Petch",sans-serif;font-size:17px;color:var(--ink)}
+.ed small{color:var(--mute);font-size:13px}.ed small.sp{color:var(--coral);font-family:"Share Tech Mono",monospace}
+.ed.on{border-color:var(--bio);box-shadow:inset 0 0 0 1px var(--bio),0 0 18px rgba(34,225,255,.2)}
+.pv{border-top:1px solid var(--line);padding:12px 0;max-width:76ch}
+.pv .tg{font:12px "Share Tech Mono",monospace;color:var(--bio)}
+.pv h3{font-size:18px;margin:4px 0 6px}
+.pv p{font-size:15px;margin:0 0 6px}
+.pv .pista{color:var(--gold);font-size:14px}
+.hv{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 25%,#07303b 0%,#040a0f 55%,#010203 100%);color:#d9fbff;display:flex;flex-direction:column;overflow:hidden}
+.hv[hidden]{display:none}
+.hv::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(34,225,255,.07) 0 1px,transparent 1px 3px);animation:flick 7s infinite}
+.hv::after{content:"";position:absolute;left:50%;bottom:-20%;width:140%;height:120%;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(34,225,255,.18),transparent 60%);z-index:0}
+@keyframes flick{0%,96%,100%{opacity:1}97%{opacity:.45}98%{opacity:.9}99%{opacity:.6}}
+.hv>*{position:relative;z-index:1}
+.hv-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid rgba(34,225,255,.25)}
+.hv-logo{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:24px;color:var(--bio);text-shadow:0 0 14px var(--bio)}
+.hv-live{font:13px "Share Tech Mono",monospace;color:#ff3354;display:flex;gap:8px;align-items:center}
+.hv-ed{font:13px "Share Tech Mono",monospace;color:#7fdfff}
+.hv-ctl{margin-left:auto;display:flex;gap:6px}
+.hv-ctl button{background:rgba(34,225,255,.06);border:1px solid rgba(34,225,255,.35);color:#9fe9ff;min-height:38px;padding:4px 12px;font-family:"Chakra Petch",sans-serif}
+.hv-ctl button:hover{background:var(--bio);color:#04080c}
+.hv-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(16px,3vw,44px);padding:clamp(18px,4vw,52px);min-height:0;overflow:auto}
+.hv-story{align-self:center;max-width:920px;animation:holoin .7s ease}
+@keyframes holoin{from{opacity:0;transform:translateY(12px) scaleY(.94);filter:blur(5px)}}
+.hv-tag{display:inline-block;font:14px "Share Tech Mono",monospace;color:#04080c;background:var(--bio);padding:3px 10px;margin-bottom:16px;box-shadow:0 0 14px rgba(34,225,255,.6)}
+.hv-tag.urg{background:#ff3354;box-shadow:0 0 14px rgba(255,51,84,.7)}
+.hv-h{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(28px,5vw,62px);line-height:1.05;margin:0 0 20px;color:#effeff;text-shadow:0 0 22px rgba(34,225,255,.55);text-wrap:balance;display:block}
+.hv-b{font-size:clamp(17px,1.8vw,22px);line-height:1.5;color:#bfefff;max-width:62ch;margin:0}
+.hv-dots{margin-top:26px;display:flex;gap:6px}
+.hv-dots i{width:30px;height:3px;background:rgba(34,225,255,.22)}
+.hv-dots i.on{background:var(--bio);box-shadow:0 0 8px var(--bio)}
+.hv-side{align-self:center;display:grid;gap:8px}
+.hv-side button{text-align:left;background:rgba(34,225,255,.04);border:1px solid rgba(34,225,255,.18);color:#8fdcef;padding:10px 12px;font-size:14px;line-height:1.3}
+.hv-side button.on{border-color:var(--bio);background:rgba(34,225,255,.14);color:#fff}
+.hv-ad{border:1px dashed rgba(233,255,59,.5);color:var(--gold);padding:10px 12px;font:14px "Share Tech Mono",monospace;margin-top:6px}
+.hv-tick{border-top:1px solid rgba(255,51,84,.45);background:rgba(255,51,84,.10);display:flex;align-items:stretch}
+.hv-tick b{flex:none;background:#ff3354;color:#04080c;padding:11px 16px;font-family:"Chakra Petch",sans-serif}
+.hv-tick div{overflow:hidden;flex:1;white-space:nowrap}
+.hv-tick span{display:inline-block;padding:11px 0 11px 100%;font:16px "Share Tech Mono",monospace;color:#ffd0d8;animation:tick 45s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+@media(max-width:820px){.hv-main{grid-template-columns:minmax(0,1fr)}.hv-side{display:none}.hv-ed{display:none}}
+@media(prefers-reduced-motion:reduce){.hv::before,.hv-story,.hv-tick span{animation:none}.hv-tick span{padding-left:16px}}
+
+.mapw{position:relative;margin:14px 0;border:1px solid var(--line);box-shadow:0 0 30px -10px rgba(34,225,255,.25)}
+.mapw img{display:block;width:100%;height:auto}
+.mapw.placing img{cursor:crosshair;outline:2px dashed var(--gold);outline-offset:-2px}
+.mapw.placing .pins button{pointer-events:none}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pins button,#mvPins button{pointer-events:auto}
+.mpin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid transparent;background:transparent;padding:0}
+.mpin:hover,.mpin:focus-visible{border-color:var(--c);box-shadow:0 0 14px var(--c);outline:none}
+.mpin.on{border-color:var(--c);box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 18px var(--c);animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{50%{box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 4px var(--c)}}
+.mcus{position:absolute;transform:translate(-50%,-50%);background:rgba(255,51,84,.88);color:#fff;border:1px solid rgba(255,255,255,.3);font:12px "Share Tech Mono",monospace;padding:3px 8px;white-space:nowrap}
+.mcus::before{content:"◆ "}
+.mcus.on{background:var(--gold);color:#08080b}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.mapinfo{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:16px;max-width:76ch}
+.mapinfo h3{font-size:22px}
+.mleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 18px;margin-top:10px}
+.mleg h4{margin:10px 0 4px}
+.mleg button{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:0;color:var(--ink);padding:4px 0;font-size:15px;width:100%}
+.mleg button:hover,.mleg button.on{color:var(--bio)}
+.mleg i{width:22px;height:22px;border-radius:50%;color:#08080b;font:700 11px "Share Tech Mono",monospace;display:grid;place-items:center;flex:none;font-style:normal}
+.mv{position:fixed;inset:0;z-index:100;background:#020305;display:flex;flex-direction:column}
+.mv[hidden]{display:none}
+.mv-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
+.mv-top b{font-family:"Chakra Petch",sans-serif;font-size:20px;color:var(--ink)}
+.mv-body{flex:1;display:grid;place-items:center;min-height:0;overflow:auto;padding:8px}
+.mv-in{position:relative;width:min(100%,calc((100vh - 190px)*1.6166))}
+.mv-in img{display:block;width:100%;height:auto}
+.mv-cap{padding:12px 20px;min-height:96px;border-top:1px solid var(--line);font-size:17px;max-width:900px;margin:0 auto;width:100%}
+.mv-cap p{margin:4px 0 0;color:#cfd3e2}
+@media(max-width:1000px){.mapgrid{grid-template-columns:minmax(0,1fr)}.mapinfo{position:static}}
+@media(max-width:600px){.mpin{width:22px;height:22px;margin:-11px 0 0 -11px}}
+
+
+.toast{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--bio);box-shadow:0 0 22px rgba(34,225,255,.3);padding:10px 16px;max-width:min(92vw,380px);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast b{font-family:"Chakra Petch",sans-serif;font-size:34px;color:var(--gold);line-height:1}
+.toast span{font-size:14px;color:var(--ink)}.toast small{color:var(--mute);font-family:"Share Tech Mono",monospace}
+.mapinfo{margin:8px 0}
+.pt{display:block;width:100%;aspect-ratio:3/4;max-height:340px;object-fit:cover;object-position:50% 12%;margin:-14px -14px 12px;width:calc(100% + 28px);max-width:none;cursor:zoom-in;border-bottom:1px solid var(--line)}
+.ptfig{float:right;width:min(42%,260px);margin:4px 0 12px 18px;cursor:zoom-in;border:1px solid var(--line);box-shadow:0 0 24px -8px rgba(34,225,255,.35)}
+.ptfig img{display:block;width:100%;height:auto}
+.ptfig figcaption{font:12px "Share Tech Mono",monospace;color:var(--mute);padding:6px 8px}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(2,3,5,.94);display:grid;place-items:center;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb img{max-width:94vw;max-height:94vh;box-shadow:0 0 60px -10px rgba(34,225,255,.4)}
+@media(max-width:600px){.ptfig{float:none;width:100%;margin:8px 0}}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <div><h1><span class="led" aria-hidden="true"></span><span>Estigma <b>//</b> Terminal do agente</span></h1><small>Força-Tarefa Estigma · Nova Varnhold</small></div>
+  <div class="rd"><span>Missões <b>3</b>/10</span></div>
+ </div>
+ <nav id="nav">
+  <a href="#campanha">Campanha</a>
+  <a href="#personagens">Personagens</a>
+  <a href="#mapa">Mapa</a>
+  <a href="#jornais">Holojornal</a>
+ </nav>
+ <div class="sub" id="sub"></div>
+</header>
+
+<div class="wrap" style="grid-template-columns:minmax(0,1fr)">
+<main>
+
+<div class="grp" id="campanha">
+<section id="situacao" data-t="Situação">
+ <h2>Situação do Esquadrão</h2>
+ <div class="stat">
+  <div class="st"><h3>Missões cumpridas</h3><div class="big">3</div><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:15px">Faltam 7 para a liberdade prometida.</p></div>
+  <div class="st"><h3>Explosivos no peito</h3><p><span class="tag2 ok">Oz: livre</span><span class="tag2 no">Morska: ativo</span><span class="tag2 no">PROM-9: ativo</span></p><p style="font-size:15px">O Velvet Smoke tirou a bomba do Oz. Os outros dois continuam presos à E.D.E.N.</p></div>
+  <div class="st"><h3>Relíquia Ômega</h3><p><span class="tag2 au">Com o Oz</span><span class="tag2 ok">Destino: Darian Varkos</span></p><p style="font-size:15px">Zara revelou: a Relíquia tem que chegar às mãos de Darian Varkos, o escolhido para impedir a invasão de outro mundo. Theron também sabe.</p></div>
+ </div>
+ <div class="warn"><b>Regras dos explosivos</b> (palavras da Comandante): tentar arrancar o implante, fugir da área da missão ou desobedecer o comandante de campo significa detonação imediata. Theron não controla os explosivos, mas pode autorizar a ativação.</div>
+ <div class="gm" style="border-image:none;border-left:6px solid var(--bio)"><b>O acordo do Oz</b>
+  <ul class="rem"><li>Para a E.D.E.N., o Oz morreu em Atlantis. O implante apagado ajuda a vender a história.</li><li>Ele vive escondido na sombra de Theron até conseguir chegar ao Darian.</li><li>A Relíquia fica com o Oz e não vai para as mãos de mais ninguém.</li><li>Se a Comandante descobrir que o Oz está vivo, Theron cai junto.</li></ul></div>
+</section>
+
+<section id="diario" data-t="Diário de missões">
+ <h2>Diário de missões</h2>
+ <ul class="tl">
+  <li class="done"><b>Recrutamento.</b> Presos na prisão de Nova Varnhold, vocês acordaram numa sala branca com cicatrizes no peito. Uma voz feminina ofereceu o acordo: 10 missões e liberdade, com novas identidades. Nasceu a Força-Tarefa Estigma, sob o comando de campo de Theron, o Clarão da Justiça.</li>
+  <li class="done"><b>Missão 1 · Projeto Alfa.</b> Recuperar uma "arma" roubada pela Sovereign Dynamics. A arma era uma garota de 15 anos, híbrida de humano, Gene Vex e Quasiluz. Na volta, vocês ouviram Theron gritar com a Comandante: ele faz tudo isso pela cura de Elara.</li>
+  <li class="done"><b>Missão 2 · Falso Profeta.</b> O Refúgio no metrô do Setor 4, onde a Irmandade Varkos escondia uma Bomba Vex entre civis inocentes.</li>
+  <li class="done"><b>Missão 3 · Abismo Negro.</b> O submersível levou vocês ao cemitério de Atlantis. O templo bebeu o sangue da Morska, os guardas tritões guardavam o enigma, o Guardião do Abismo dominava o lago fervente, e as runas se abriram com o silêncio. Os dados do Corvo encaixaram no altar, e o portal levou vocês ao Velvet Smoke.</li>
+  <li class="done"><b>O Velvet Smoke.</b> Um circo que não é real, a família do Oz transformada em sombra, e Zara no centro do picadeiro. Ela revelou o destino da Relíquia e tirou a bomba do peito do Oz.</li>
+  <li class="here"><span class="here-l">Agora</span><br>De volta à superfície. O Oz está "morto", com a Relíquia, escondido na sombra de Theron.</li>
+ </ul>
+</section>
+
+<section id="faccoes" data-t="Facções">
+ <h2>O que vocês sabem das facções</h2>
+ <table class="stack"><thead><tr><th>Facção</th><th>O que vocês sabem</th></tr></thead><tbody>
+  <tr><td>E.D.E.N.</td><td>Comanda a Força-Tarefa. Promete um paraíso seguro para os cidadãos de bem, mas opera esquadrões da morte para "podar" quem ameaça a ordem. Foi assim que Theron explicou.</td></tr>
+  <tr><td>Sovereign Dynamics</td><td>Uma das 3 maiores organizações de Vexon City. Quer transformar Vexon na maior potência do mundo. Roubou o Projeto Alfa.</td></tr>
+  <tr><td>VarnCore</td><td>Dona da prisão de onde vocês saíram e das armas do arsenal.</td></tr>
+  <tr><td>Irmandade Varkos</td><td>Alvo das primeiras missões. Usou civis como escudo para esconder a Bomba Vex.</td></tr>
+  <tr><td>Velvet Smoke</td><td>O circo onde o Oz cresceu, desaparecido há dez anos. Agora existe em algum lugar entre as sombras.</td></tr>
+ </tbody></table>
+</section>
+
+<section id="notas" data-t="Anotações">
+ <h2>Anotações</h2>
+ <p style="color:var(--mute)">Ficam salvas só neste navegador.</p>
+ <textarea id="notes" placeholder="Pistas, nomes, suspeitas..."></textarea>
+</section>
+</div>
+
+<div class="grp" id="personagens">
+<section id="fichas" data-t="Fichas">
+ <h2>O Esquadrão</h2>
+ <p style="color:var(--mute)">Toque em qualquer número azul para rolar.</p>
+ <div class="grid2" id="sbPCs"></div>
+</section>
+<section id="conhecidos" data-t="Pessoas que vocês conhecem">
+ <h2>Pessoas que vocês conhecem</h2>
+ <div class="npcs" id="npcs"></div>
+</section>
+</div>
+
+<div class="grp" id="mapa">
+<section id="mapa-mundo" data-t="Mapa">
+ <h2>Nova Varnhold &amp; Vexon City</h2>
+ <p style="color:var(--mute);max-width:76ch">Uma faixa de terra entre as Montanhas de Ferro e o oceano. No centro, duas cidades separadas por um rio: Vexon City, moderna, de vidro e luz ciano, e Nova Varnhold, velha, densa e iluminada em âmbar. A oeste, a névoa esconde o território da Irmandade. A leste, a E.D.E.N. vigia o mar do alto de um promontório. E no fundo da fossa ao sul, Atlantis espera.</p>
+ <div class="mapw" id="mapw"><img src="mapa.jpg" alt="Mapa de Nova Varnhold e Vexon City com 18 locais numerados" width="1400" height="866"><div class="pins"></div></div>
+ <div class="mapinfo" id="mapInfo"></div>
+ <div class="mleg" id="mapLeg"></div>
+</section>
+</div>
+
+<div class="grp" id="jornais">
+<section id="holo" data-t="Holojornal">
+ <h2>Arquivo do holojornal</h2>
+ <p style="color:var(--mute);max-width:72ch">Transmissões da VNX captadas na nave. Toque numa edição para assistir. Setas do teclado trocam a notícia, Esc fecha.</p>
+ <div class="eds" id="eds"></div>
+ <div id="edPrev"></div>
+</section>
+</div>
+
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="hv" id="holoView" hidden role="dialog" aria-label="Holojornal"></div>
+
+<script>
+{
+const REG={"N":["Norte","#d7d9e6"],"U":["Norte","#b07bff"],"V":["Vexon City","#5ab8ff"],"E":["Entre as cidades","#a9dcee"],"NV":["Nova Varnhold","#f0a742"],"O":["Oeste","#ff5d73"],"L":["Leste e mar","#43e3b0"]};
+const LOCS=[[1,312,112,"N","Coliseu QZ-09","Arena de areia negra cravada nas Montanhas de Ferro, com holoescudos e tochas de plasma azul."],[2,745,123,"N","Mansão Varkos","Ruína queimada sob um céu que nunca perdeu o tom vermelho. Na noite do Eclipse a família Varkos morreu aqui, e o herdeiro de dez anos foi dado como morto."],[3,1040,180,"U","Torre Umbra","Torre negra coroada por um anel dourado rachado, que vaza luz violeta e relâmpagos. Ninguém sabe ao certo o que existe do outro lado do anel."],[4,445,211,"V","Vexon City","Metrópole moderna de torres de vidro e luz ciano, com avenidas em anel e drones de vigilância. A Segurança Pública, comandada pela comissária Juno Karse, tenta manter a ordem."],[5,563,307,"V","Galeria Arcanum","A grande cúpula no centro de Vexon City. Vidro e aço negro sobre pilares magnéticos, onde artefatos mágicos são vendidos como decoração para a elite."],[6,461,263,"V","Torre Varkos","Sede do Império Varkos. Darian Varkos, o herdeiro que todos davam como morto, voltou e hoje é o bilionário mais poderoso de Vexon."],[7,491,443,"V","Setor 9","Distrito de patrulha da polícia de Vexon. Foi aqui que as primeiras testemunhas viram uma silhueta saltar entre os prédios."],[8,742,473,"E","O rio e as três pontes","A fronteira entre Vexon City e Nova Varnhold. As três pontes iluminadas são a única ligação entre os dois lados."],[9,786,543,"NV","Nova Varnhold","Cidade antiga, densa e industrial, de ruas tortas, fumaça de chaminé e luz âmbar. Cresceu em volta da VarnCore, e as câmeras corporativas ainda vigiam cada esquina."],[10,877,290,"NV","Torre Novus","O feixe ciano que se vê de qualquer ponto do mapa. Uma coluna de Quasiluz pulsa no núcleo, protegida pelo Sistema Umbra."],[11,984,326,"NV","VarnCore · Subnível Zero","Antiga sede da VarnCore, a corporação que caiu depois de um escândalo exposto nos telões da cidade. Embaixo dela fica o Subnível Zero, interditado."],[12,832,378,"NV","Lanternas Azuis","Bairro de ruas estreitas, ilusionistas e cartomantes, onde fica o bar Velvet Smoke. Dizem que a Rua dos Ocultos é protegida pela Bruxa do Eclipse."],[13,905,456,"NV","Linha Morta","Metrô abandonado e selado embaixo de Nova Varnhold. Oficialmente vazio. Quem desce conta que as paredes falam."],[14,55,532,"O","Território da Irmandade","Faixa marcada em vermelho e coberta de névoa. A Irmandade é uma ordem de assassinos e tecno-ninjas com magia sintética."],[15,198,316,"O","Aurora Negra","Orfanato cercado por muralhas, sem pátio e sem janelas para fora."],[16,241,439,"O","Lab Σ-4","Bunker meio enterrado na encosta, com corredores estreitos e consoles chamuscados."],[17,1273,355,"L","Base E.D.E.N.","QG da Força-Tarefa Estigma no promontório leste: arsenal, centro de comando e a doca do submersível. É daqui que saem as missões."],[18,929,695,"L","Ruínas de Atlantis","No fundo da Fossa Oceânica Sul: pressão fatal, breu total e um templo guardado por duas estátuas colossais. A linha tracejada é a rota do submersível."]];
+const EDS=[{"n":"Edição 01","q":"Captada antes da Missão 1","canal":"VNX · Rede Vexon de Notícias","it":[["Tecnologia","Lornes & Varkos lança o olho Smart-Eye L-3","O herdeiro Darian Varkos, de volta ao comando do conglomerado da família, apresentou a nova prótese óptica da Lornes. \"Ver melhor é o primeiro passo para viver melhor\", disse, antes de deixar o palco sem dar entrevistas."],["Segurança","Vigilante de preto volta a agir no Setor 9","Testemunhas descrevem uma silhueta sem rosto que desmontou uma quadrilha de contrabando sem disparar um tiro. A E.D.E.N. classifica o indivíduo como ameaça de nível 2 e pede que a população não colabore com ele."],["Pesquisa","E.D.E.N. confirma perda de carga científica","Um transporte de pesquisa foi interceptado na Zona Baixa. A Sovereign Dynamics nega qualquer envolvimento. Nenhum dos lados explica o que havia no contêiner."],["Heróis","Clarão da Justiça recebe a Medalha da Ordem","Theron, o Arconte que se tornou rosto da E.D.E.N., foi condecorado diante de milhares. Questionado sobre o próprio heroísmo, respondeu apenas: \"As pessoas precisam acreditar em alguma coisa.\""],["Arquivo","Torre Novus: meses depois, nenhuma resposta","A investigação sobre a queda dos sistemas da Torre Novus segue parada. Funcionários relatam uma luz azul-violeta no topo do prédio minutos antes do apagão, e uma máquina de segurança que nunca foi encontrada."]],"tk":["Chuva ácida nível 3 na Zona Baixa até domingo","VarnCore anuncia lucro de 12% no trimestre","Irmandade Varkos reivindica ataque a laboratório no Setor 4","Prefeitura reforça os lacres da Linha Morta após novos desaparecimentos","E.D.E.N.: denuncie Despertos não registrados"],"ad":["E.D.E.N.","Um paraíso para quem merece."]},{"n":"Edição 02","q":"Captada antes da Missão 2","canal":"VNX · Rede Vexon de Notícias","it":[["Urgente","Abrigo no metrô do Setor 4 já acolhe centenas","Um grupo de pregadores transformou um túnel abandonado num refúgio para sem-teto. Moradores falam em comida, remédio e \"uma nova chance\". A E.D.E.N. diz que acompanha o caso."],["Cidade","\"Mulher de luz\" tira operários de prédio em chamas","Seis trabalhadores dizem ter sido carregados para fora do incêndio por uma figura envolta em luz azul-violeta, que desapareceu antes dos bombeiros chegarem."],["Investigação","Quem está pagando pela Quasiluz?","Reportagem de Elyara: documentos vazados ligam laboratórios privados a testes com Quasiluz em humanos. A Sovereign Dynamics e a VarnCore não responderam. \"Alguém está a fabricar pessoas\", escreve a jornalista."],["Negócios","Vesper, o visionário, abre a torre ao público","O excêntrico CEO recebeu a imprensa no topo da sede da empresa e prometeu \"acabar com os mentirosos que governam esta cidade\". As ações subiram 8%."],["Avistamento","Homens de vermelho e máscaras de ferro no distrito industrial","Câmeras registraram três figuras de vestes vermelhas e máscaras de ferro sem expressão atravessando a Zona Baixa. Onde passaram, os postes de luz congelaram."]],"tk":["Recompensa pelo vigilante de preto sobe para 50.000 VC","Lanternas Azuis: moradores dizem ouvir música de circo de madrugada","Classificados: Documentos. Identidades. \"Invisível nunca é barato.\"","E.D.E.N. propõe registro obrigatório de Despertos","Cotação do VC estável"],"ad":["VarnCore","Segurança que você pode comprar."]},{"n":"Edição 03","q":"Captada antes da Missão 3","canal":"VNX · Rede Vexon de Notícias","it":[["Ciência","Tremores na Fossa Sul intrigam sismólogos","Sensores de profundidade registram um \"buraco\" onde nenhuma luz chega, mesmo com holofotes de alta potência. A área foi isolada."],["Segurança","Bomba Vex desativada no Setor 4","A E.D.E.N. credita às suas forças especiais a neutralização de uma arma biológica no Refúgio. Sobreviventes falam de \"gente com coleira no peito\" e de dois vultos que ninguém sabe explicar."],["Porto","Doca 47 interditada por tempo indeterminado","Movimentação militar e um submersível pintado de negro foram vistos sobre as águas da Fossa Sul. A E.D.E.N. não comenta."],["Arquivo","Historiador desaparecido: a família ainda espera","O professor estudava antigas lendas sobre um \"Selo\" que separaria o nosso mundo de outro quando sumiu sem deixar rastro. Os arquivos dele foram confiscados no mesmo dia."],["Cidade","Sussurros na Linha Morta","Moradores perto dos lacres do metrô selado dizem ouvir alguém lá embaixo. Um velho que \"ouve as paredes\", segundo uma testemunha."]],"tk":["Astrônomos registram sinal sem origem por 3 segundos","Lornes & Varkos doa geradores a hospitais da Zona Baixa","Dez anos do sumiço do Circo Velvet Smoke","Pressão crítica: E.D.E.N. proíbe mergulho civil na Fossa Sul","Chuva ácida nível 4"],"ad":["Lornes","Smart-Eye L-3. Veja o que os outros não veem."]}];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('estigma_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('estigma_'+k,JSON.stringify(v))}catch(e){}}};
+const mod=v=>Math.floor((v-10)/2);
+const sg=n=>(n>=0?'+':'')+n;
+const R=(e,l,txt)=>`<button class="r" data-roll="${e}" data-lbl="${esc(l)}">${txt||e}</button>`;
+const AT=['FOR','DES','CON','INT','SAB','CAR'];
+const modOf=(m,i)=>m.amod?m.amod[i]:mod(m.a[i]);
+const SKL=[['Atletismo',0],['Acrobacia',1],['Furtividade',1],['Prestidigitação',1],['Investigação',3],['Medicina',3],['Tecnologia',3],['História',3],['Percepção',4],['Intuição',4],['Sobrevivência',4],['Intimidação',5],['Persuasão',5],['Enganação',5]];
+const M={
+prom:{nome:'Prometheon (PROM-9)',tag:'Algoz Cibernético · Plataforma Mantis · Nível 5 · Caótico neutro · Jogador',ca:18,hp:40,desl:'9 m',a:[19,14,16,13,14,13],pc:true,dv:5,dvf:10,short:'PROM-9',
+ kv:[['Nível 5','Prof. +3 e Ataque Extra (ataca duas vezes com a ação de Atacar). HP máx. 40.'],['CA 18','13 + CON (3) + colete leve (+2) + Grafeno (+1).'],['Chassi Blindado','Imune a envenenamento por gases (filtros sintéticos).'],['Revestimento de Grafeno (talento do nível 4)','Resistência a cortante e perfurante de armas comuns (não energizadas e não mágicas).'],['Medidor de Calor','Começa o combate em 0 e sobe com as habilidades. 4–7: +1d6 de fogo nos ataques corpo a corpo e Desvantagem em Furtividade. 8–9: +2d6 de fogo, resistência a dano físico, sofre 1d6 de fogo no fim do turno. 10: Meltdown, 4d10 de fogo em 3 m (aliados incluídos), o Calor volta a 0 e fica Atordoado na rodada seguinte.'],['Carga','5 + FOR = 9 espaços.'],['Explosivo','Soldado no núcleo do reator.']],
+ skb:{Atletismo:3,'Intimidação':2,'Sobrevivência':1},
+ acts:[['Ataque Extra (nível 5)','','Dois ataques quando usa a ação de Atacar.'],
+ ['Martelo Hidráulico',[7,'corpo a corpo · pesada',[['1d12+4','concussão']]],'Dano dobrado em estruturas e construtos. Acerto: FOR +4, prof. +3.'],
+ ['Lâminas Monomoleculares (Mantis)',[7,'corpo a corpo',[['1d8+4','cortante']]],'Ação bônus e +1 Calor: ataque extra com as lâminas. Com Calor 4+ ignoram escudos de magia sintética.'],
+ ['Golpe Hidráulico (+2 Calor)',[null,'',[['1d10','extra']]],'Ao atacar com arma branca ou punho: dano extra e o alvo recua 3 m.'],
+ ['Espingarda Tática',[5,'6/15 m · pente de 3',[['2d6+2','perfurante/concussão']]],'Pesada. Alvo a menos de 3 m faz FOR ou fica Caído. Acerto: DES +2, prof. +3.'],
+ ['Salto Pneumático (+1 Calor, movimento)','','Salta até 12 m em qualquer direção sem provocar ataques de oportunidade.'],
+ ['Ventilação Ativa (ação bônus)','','Abre as válvulas: Calor −3.'],
+ ['Meltdown (Calor 10)',[null,'raio 3 m',[['4d10','fogo']]],'Atinge aliados. O Calor volta a 0 e ele fica Atordoado na rodada seguinte.']],
+ inv:['Martelo hidráulico','Espingarda tática','Lanterna tática','Colete leve (+2 CA)','Pentes de espingarda ×2 (3 balas cada)','Escama de Titânio','Tanque de oxigênio','Rastreador de bomba','A bomba no peito'],
+ res:{nome:'MC',max:10,start:0},heat:true,mag:3,pentes:2},
+morska:{nome:'Matilda Morska',tag:'Herdeiro do Mar · Nível 5 · Linhagem de Tiamat · 37 anos · Jogadora',ca:15,hp:38,desl:'9 m',a:[12,13,15,14,14,16],amod:[1,1,2,2,2,4],pc:true,dv:5,dvf:10,short:'Morska',reb:3,
+ kv:[['Nível 5','Prof. +3, Ataque Extra (duas ações de ataque) e Despertar liberado. Enchente 1d6. Rebentação: 3 usos.'],['CA 15','11 + colete leve (+2) + escudo magnético (+2). Na Maré Vazante: 17.'],['Carisma','16, com modificador +4 (como está na ficha).'],['Sangue de Enki','Respira debaixo de água, vê no escuro total e ignora terreno difícil.'],['Escudo magnético','Liga com ação bônus; a bateria dura 10 minutos (1 combate).'],['Origem','Nasceu em Atlântida e saiu de lá criança. Linhagem de Tiamat, mãe dos monstros e do caos.'],['Equipado','Colete e máscara anti-toxinas. E a bomba no peito.']],
+ skb:{Atletismo:3,'Sobrevivência':2,'Intimidação':1},
+ acts:[['Ataque Extra (nível 5)','','Dois ataques quando usa a ação de Atacar.'],
+ ['Tridente Líquido',[7,'arremesso 18 m',[['1d10','impacto']]],'Mais 4 de ácido (Garras do Caos = modificador de CAR). Usa CAR ou FOR, volta à mão depois de arremessado. Acerto: CAR +4, prof. +3.'],
+ ['Chicote de Água (ação)',[null,'9 m',[['1d8','impacto']]],'Alvo faz DES (CD 15: 8 + 3 + CAR). Falha: sofre o dano e é puxado até 6 m.'],
+ ['Maré Enchente (ofensiva)',[null,'',[['1d6','frio/impacto']]],'+3 m de deslocamento, o extra entra em cada ataque corpo a corpo, e empurra 1,5 m ao acertar.'],
+ ['Maré Vazante (defensiva)','','+2 de CA (17). Inimigos a até 4,5 m têm deslocamento pela metade.'],
+ ['Rebentação (ao trocar de maré)','','Inimigos a até 3 m fazem FOR (CD 15) ou ficam Caídos. 3 usos por descanso curto.'],
+ ['Despertar: O Avatar Primordial (ação, −5 HP)',[null,'raio 6 m',[['4d10','impacto/elétrico']]],'1 minuto, 1 vez por descanso longo. Fica Grande, as duas marés ao mesmo tempo, +3 m de alcance corpo a corpo. O Maelstrom (ação) causa o dano e arremessa todos 6 m para o ar, com dano de queda extra.'],
+ ['Corrente Eletro-Magnética',[4,'alcance 3 m',[['1d8+1','concussão/elétrico']]],'Acuidade. Ação bônus: tentar desarmar (teste resistido). Acerto: FOR ou DES +1, prof. +3.'],
+ ['Revólver Magnum',[4,'18/50 m · 10 balas',[['1d8+1','perfurante']]],'Ignora cobertura leve. Acerto: DES +1, prof. +3.'],
+ ['Adagas Karambit',[4,'corpo a corpo',[['1d4+1','cortante'],['1d4','elétrico']]],'Acuidade, ocultável. Crítico: deslocamento do alvo vai a zero por 1 turno.']],
+ inv:['Escama de Titânio','Corrente eletromagnética','Colete leve e escudo magnético','Revólver Magnum (10/10 balas)','Adagas Karambit','Máscara anti-toxinas (vestida)','A bomba no peito'],
+ mare:true,desp:5},
+oz:{nome:'Oz, o "Win"',tag:'Ilusionista das Sombras · Caminho dos Espelhos Sombrios · Nível 5 · Jogador',ca:0,hp:23,desl:'9 m',a:[8,14,11,16,10,14],amod:[-1,3,0,5,0,2],pc:true,dv:5,dvf:8,short:'Oz',
+ kv:[['Modificadores','O bônus da classe soma no modificador: DES +2 +1 = +3 e INT +3 +2 = +5.'],['Sem CA (roleplay)','O Oz não tem Classe de Armadura, por escolha de interpretação. Na prática, a defesa dele são os clones, a invisibilidade e as sombras.'],['CD dos feitiços','16 (8 + prof. 3 + INT 5).'],['Smart-Eye (Lornes)','Óptica de Mira Corporativa feita pela empresa Lornes, do Darian. Visão no escuro até 32 m (o livro dá 18). Ignora meia cobertura com armas de fogo.'],['Dislexia','Dificuldade para ler. Combinar com o jogador se vira desvantagem em decifrar textos.'],['Carga','5 + FOR (−1) = 4 espaços. Corrente (2) + Pistola (1) + Magnum (1) = 4. O bastão e a munição ficam de fora, e a Relíquia também.'],['Situação','Sem bomba, oficialmente morto, na sombra de Theron com a Relíquia. Só entrega ao Darian.']],
+ skb:{'Enganação':3,Furtividade:2,'Prestidigitação':1},
+ acts:[['Lâmina de Sombra',[8,'corpo a corpo',[['1d8+5','necrótico']]],'Usa INT. Acerto: INT +5, prof. +3.'],
+ ['Raio Sombrio',[8,'18 m',[['1d8+5','necrótico']]],'Usa INT.'],
+ ['Ataque Ilusório (nível 5)','','Ao usar Atacar, o clone espelha o movimento: dois ataques no turno.'],
+ ['Truques de Salão','','Ilusão Menor e Mãos Mágicas, sem custo.'],
+ ['Sombra Tangível (1 PU, bônus)','','Clone no seu espaço: o próximo ataque contra você acerta o clone.'],
+ ['Fumaça e Espelhos (1 PU, bônus)','','Invisível até o fim do próximo turno ou até atacar.'],
+ ['Passo de Sombra (1 PU, bônus)','','De uma sombra para outra a até 18 m.'],
+ ['Salão de Espelhos (2 PU, bônus)','','3 clones a até 9 m. Inimigos a até 3 m de um clone têm Desvantagem nos ataques.'],
+ ['Despertar: Máscara de Eclipsa (3 PU, ação)','','1 minuto: inimigos a 9 m ficam Cegos, resistência a dano físico, +2d8 necrótico, recupera 1 PU por inimigo morto.'],
+ ['Corrente Eletro-Magnética',[6,'alcance 3 m',[['1d8+3','concussão/elétrico']]],'Acuidade (DES). Acerto: DES +3, prof. +3.'],
+ ['Pistola VarnCore 9mm',[6,'15/45 m · pente 15',[['1d6+3','perfurante']]],'Ocultável. Smart-Eye ignora meia cobertura.'],
+ ['Revólver Magnum',[6,'18/50 m · pente 6',[['1d8+3','perfurante']]],'Ignora cobertura leve.']],
+ spells:[[1,'Agulhas de Umbros','ataque +8, 18 m, 2d4 necrótico, −3 m de deslocamento','2d4'],[1,'Apagar a Presença','bônus, 10 min sem rastro, Vantagem em Furtividade',''],[2,'Véu do Sussurrador','invisível 1 min (concentração), escapa de sensores térmicos',''],[2,'Eco do Pesadelo','9 m, SAB CD 16: 3d6 psíquico e Amedrontado','3d6'],[3,'Devorar a Luz','esfera 6 m de escuridão, desliga tecnologia; ciborgues: CON CD 16 ou 4d8 e Silenciados','4d8'],[3,'Marionete de Obsidiana','9 m, SAB CD 16 ou Paralisado e controlado',''],[4,'Manto do Vazio','18 m, cúpula 3 m: Cego e Surdo, 4d6 necrótico por turno','4d6'],[4,'Exílio Mental','18 m, SAB CD 16 ou Atordoado 1 min',''],[5,'Fenda do Sussurrador','24 m, vórtice 9 m: FOR CD 16 ou 8d6','8d6']],
+ inv:['Corrente eletromagnética (2)','Pistola VarnCore 9mm (1)','Revólver Magnum (1)','Dados viciados do Corvo','Bastão retrátil (sem espaço)','4 balas','A Relíquia Ômega'],
+ res:{nome:'PU',max:5,start:5},umbra:true}
+};
+function sb(k){const m=M[k];const sh=m.short||m.nome;return `<article class="sb pcs"><h3>${m.nome}</h3><p class="tag">${m.tag}</p>
+<div class="core"><div><b>CA</b>${m.ca===0?'sem CA':m.ca}</div><div><b>HP</b>${m.hp}</div><div><b>Desl.</b>${m.desl}</div>${m.res?`<div><b>${m.res.nome}</b>${m.res.max}</div>`:''}</div>
+<div class="attrs">${AT.map((n,i)=>`<button data-roll="1d20${sg(modOf(m,i))}" data-lbl="${esc(sh)}: ${n}"><b>${n}</b>${m.a[i]} (${sg(modOf(m,i))})</button>`).join('')}</div>
+${m.kv.map(([a,b])=>`<p class="kv"><b>${a}:</b> ${b}</p>`).join('')}
+<h4>Perícias</h4><div class="sks">${SKL.map(([n,i])=>[n,modOf(m,i)+(m.skb[n]||0),m.skb[n]]).map(([n,b,p])=>`<button class="${p?'p':''}" data-roll="1d20${sg(b)}" data-lbl="${esc(sh)}: ${n}">${n} ${sg(b)}</button>`).join('')}</div>
+<h4>Ações</h4>${m.acts.map(([n,d,t])=>{let s='';if(d){if(d[0]!=null)s+=R('1d20+'+d[0],n,'+'+d[0])+' ';if(d[1])s+=d[1]+'. ';s+=d[2].map(([e,ty])=>R(e,n+' ('+ty+')')+' '+ty).join(', ');if(d[2].length)s+='. '}return `<div class="act"><strong>${n}.</strong> ${s}${t}</div>`}).join('')}
+${m.spells?`<h4>Feitiços de Sombra (custo em PU = nível)</h4>${m.spells.map(([lv,n,t,r])=>`<div class="act"><strong>${n} (${lv} PU).</strong> ${r?R(r,n)+' ':''}${t}</div>`).join('')}`:''}
+${m.inv?`<h4>Inventário</h4><ul class="inv">${m.inv.map(i=>`<li>${i}</li>`).join('')}</ul>`:''}</article>`}
+$('#sbPCs').innerHTML=sb('prom')+sb('morska')+sb('oz');
+
+const PEOPLE=[
+['Theron','O Clarão da Justiça · Arconte · comandante de campo','Casaco branco com circuitos dourados, cajado de relâmpagos, um olho num triângulo bordado no ombro. O herói que a cidade admira e que olha para vocês com nojo. Por baixo da armadura, um homem esgotado: faz o trabalho sujo da Comandante em troca da cura de Elara. Sabe para onde a Relíquia tem que ir, e agora esconde o Oz na própria sombra.','Só faltam oito missões para vocês. E eu não tenho tempo para falhas hoje.'],
+['A Comandante','Voz no alto-falante · E.D.E.N.','Ninguém viu o rosto dela. Fria, acostumada a nunca ser questionada. Foi ela quem ofereceu o acordo das 10 missões e quem controla as bombas.','Bem-vindos à Força-Tarefa Estigma.'],
+['Projeto Alfa','Sujeito 7 · resgatada na Missão 1','Uma garota de 15 anos, híbrida de humano, Gene Vex e Quasiluz, criada para ser uma arma. A Sovereign Dynamics a roubou da E.D.E.N.; vocês a devolveram.',''],
+['Zara','A figura materna do Oz','Criou o Oz no Velvet Smoke e o mandou embora há quase dez anos, com os dados do Corvo no bolso. Reapareceu no circo de sombras, com os dedos retorcidos pela magia, e revelou que a Relíquia tem que chegar ao Darian.','Sempre a encontrares um jeito de sair das situações, não é, Win?'],
+['A família Velvet Smoke','O circo de sombras','Zigg, o apresentador do chicote de sombra. Mira, a adivinha de olhos vazios. Bruto, o homem-urso. Os irmãos Dex no trapézio. A sereia Wurt no tanque. Coupé e Court, as assassinas. Hermes, Mercer, Espoleta, Gueston e os pigmeus. E o Corvo, dono dos dados viciados.',''],
+['Darian Varkos','Bilionário · Torre Varkos','O herdeiro que todos davam como morto voltou e hoje é o bilionário mais poderoso de Vexon. Segundo Zara, é o escolhido para impedir a invasão de outro mundo, e a Relíquia tem que chegar às mãos dele.',''],
+['Elara','O motivo de Theron','Alguém que Theron quer salvar a qualquer custo. Vocês ouviram o nome dela na nave, quando ele gritou com a Comandante.','']];
+const PIMG={Theron:'theron.jpg'};
+$('#npcs').innerHTML=PEOPLE.map(([n,r,t,q])=>`<article class="npc">${PIMG[n]?`<img class="pt" src="${PIMG[n]}" alt="Retrato de ${n}" data-lb="${PIMG[n]}" data-alt="${n}" loading="lazy">`:''}<h3>${n}</h3><p class="role">${r}</p><p>${t}</p>${q?`<q>${q}</q>`:''}</article>`).join('');
+
+let lastT=null;
+function roll(expr,lbl){const terms=String(expr).replace(/\s/g,'').toLowerCase().match(/[+-]?[^+-]+/g);if(!terms)return;let tot=0,det=[],crit='';
+ for(const t of terms){const s=t[0]==='-'?-1:1,b=t.replace(/^[+-]/,'');if(b.includes('d')){let[n,f]=b.split('d');n=parseInt(n||'1');f=parseInt(f);const rs=[];for(let i=0;i<n;i++)rs.push(1+Math.floor(Math.random()*f));tot+=s*rs.reduce((x,y)=>x+y,0);det.push(`${n}d${f}[${rs.join(',')}]`);if(f===20&&n===1){if(rs[0]===20)crit=' · CRÍTICO';if(rs[0]===1)crit=' · FALHA CRÍTICA'}}else{const v=parseInt(b);tot+=s*v;det.push(String(s*v))}}
+ const el=$('#toast');el.innerHTML=`<b>${tot}</b><span>${esc(lbl||expr)}${crit}<br><small>${esc(det.join(' '))}</small></span>`;el.classList.add('on');clearTimeout(lastT);lastT=setTimeout(()=>el.classList.remove('on'),5000)}
+
+const pct=(x,y)=>`left:${(x/14).toFixed(2)}%;top:${(y/8.66).toFixed(2)}%`;
+let mSel=store.get('mSel',6);
+function drawMap(){$('#mapw .pins').innerHTML=LOCS.map(l=>`<button class="mpin ${mSel===l[0]?'on':''}" style="${pct(l[1],l[2])};--c:${REG[l[3]][1]}" data-mp="${l[0]}" aria-label="${l[0]}. ${l[4]}"></button>`).join('');
+ const l=LOCS.find(x=>x[0]===mSel);$('#mapInfo').innerHTML=l?`<p class="role"><span class="tag2" style="background:${REG[l[3]][1]}22;color:${REG[l[3]][1]}">${l[0]} · ${REG[l[3]][0]}</span></p><h3>${l[4]}</h3><p style="margin-top:8px">${l[5]}</p>`:'<p>Toque num número do mapa.</p>';
+ const g={};LOCS.forEach(l=>{const k=REG[l[3]][0];(g[k]=g[k]||[]).push(l)});
+ $('#mapLeg').innerHTML=Object.entries(g).map(([k,ls])=>`<div><h4>${k}</h4>${ls.map(l=>`<button data-mp="${l[0]}" class="${mSel===l[0]?'on':''}"><i style="background:${REG[l[3]][1]}">${l[0]}</i>${l[4]}</button>`).join('')}</div>`).join('');store.set('mSel',mSel)}
+drawMap();
+
+let edI=store.get('edI',0),hvI=0,hvT=null,hvAuto=true;if(edI>=EDS.length)edI=0;
+function drawEds(){$('#eds').innerHTML=EDS.map((e,i)=>`<button class="ed ${i===edI?'on':''}" data-ed="${i}"><b>${e.n}</b><small>${e.q}</small></button>`).join('');
+ const e=EDS[edI];$('#edPrev').innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn pri" id="holoGo">Assistir à transmissão</button><span class="calc">${e.canal}</span></div>`+e.it.map(([t,h,b])=>`<div class="pv"><span class="tg">${t}</span><h3>${h}</h3><p>${b}</p></div>`).join('');store.set('edI',edI)}
+function hvShell(){const e=EDS[edI];$('#holoView').innerHTML=`<div class="hv-top"><span class="hv-logo">${e.canal.split(' · ')[0]}</span><span class="hv-live"><span class="led"></span>AO VIVO</span><span class="hv-ed">${e.canal} · ${e.n}</span><div class="hv-ctl"><button data-hv="prev" aria-label="Notícia anterior">‹</button><button data-hv="auto" id="hvAutoB">${hvAuto?'Pausar':'Auto'}</button><button data-hv="next" aria-label="Próxima notícia">›</button><button data-hv="close">Fechar</button></div></div><div class="hv-main"><div id="hvStory"></div><div class="hv-side" id="hvSide"></div></div><div class="hv-tick"><b>ÚLTIMAS</b><div><span>${e.tk.join('   ///   ')}   ///   ${e.ad[0].toUpperCase()}: ${e.ad[1]}</span></div></div>`;hvStory()}
+function hvStory(){const e=EDS[edI],[t,h,b]=e.it[hvI];$('#hvStory').outerHTML=`<div class="hv-story" id="hvStory"><span class="hv-tag ${/urgente/i.test(t)?'urg':''}">${t}</span><span class="hv-h">${h}</span><p class="hv-b">${b}</p><div class="hv-dots">${e.it.map((_,i)=>`<i class="${i===hvI?'on':''}"></i>`).join('')}</div></div>`;$('#hvSide').innerHTML=e.it.map((x,i)=>`<button data-hvi="${i}" class="${i===hvI?'on':''}">${x[1]}</button>`).join('')+`<div class="hv-ad"><b>${e.ad[0]}</b> · ${e.ad[1]}</div>`}
+function hvTimer(){clearInterval(hvT);if(hvAuto)hvT=setInterval(()=>{hvI=(hvI+1)%EDS[edI].it.length;hvStory()},12000)}
+function hvOpen(){const v=$('#holoView');hvI=0;v.hidden=false;hvShell();hvTimer();document.body.style.overflow='hidden';try{const r=v.requestFullscreen&&v.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function hvClose(){$('#holoView').hidden=true;clearInterval(hvT);document.body.style.overflow='';try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function hvGo(d){const n=EDS[edI].it.length;hvI=(hvI+d+n)%n;hvStory();hvTimer()}
+drawEds();
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.roll){roll(d.roll,d.lbl);return}
+ if(d.mp){mSel=+d.mp;drawMap();if(innerWidth<1000)$('#mapInfo').scrollIntoView({block:'nearest'});return}
+ if(d.ed!=null){edI=+d.ed;drawEds();return}
+ if(b.id==='holoGo'){hvOpen();return}
+ if(d.hvi!=null){hvI=+d.hvi;hvStory();hvTimer();return}
+ if(d.hv){if(d.hv==='close')hvClose();if(d.hv==='next')hvGo(1);if(d.hv==='prev')hvGo(-1);if(d.hv==='auto'){hvAuto=!hvAuto;$('#hvAutoB').textContent=hvAuto?'Pausar':'Auto';hvTimer()}}});
+document.addEventListener('keydown',e=>{if($('#holoView').hidden)return;if(e.key==='Escape')hvClose();if(e.key==='ArrowRight')hvGo(1);if(e.key==='ArrowLeft')hvGo(-1)});
+
+$('#notes').value=store.get('notes','');$('#notes').addEventListener('input',e=>store.set('notes',e.target.value));
+function fitHead(){const hh=document.querySelector('.top').offsetHeight;document.documentElement.style.scrollPaddingTop=(hh+14)+'px';document.documentElement.style.setProperty('--hh',(hh+12)+'px')}
+addEventListener('resize',fitHead);
+function route(){let h=location.hash.slice(1)||store.get('tab','campanha');let el=document.getElementById(h);
+ if(!el||!(el.classList.contains('grp')||el.closest('.grp'))){h='campanha';el=document.getElementById(h)}
+ const g=el.classList.contains('grp')?el:el.closest('.grp');
+ for(const x of document.querySelectorAll('.grp'))x.classList.toggle('on',x===g);
+ for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+g.id);
+ const secs=[...g.querySelectorAll('section')];$('#sub').innerHTML=secs.length>1?secs.map(s=>`<a href="#${s.id}" class="${s===el?'on':''}">${s.dataset.t}</a>`).join(''):'';
+ store.set('tab',h);fitHead();const go=()=>{if(el===g)window.scrollTo(0,0);else el.scrollIntoView({block:'start'})};requestAnimationFrame(go);setTimeout(go,80)}
+addEventListener('hashchange',route);route();
+
+}
+</script>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Imagem ampliada"><img alt=""></div>
+<script>{const lb=document.getElementById('lb');document.addEventListener('click',e=>{const t=e.target.closest('[data-lb]');if(t){lb.querySelector('img').src=t.dataset.lb;lb.querySelector('img').alt=t.dataset.alt||'';lb.hidden=false;return}if(e.target.closest('#lb'))lb.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true})}</script>
+</body>
+</html>
