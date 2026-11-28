@@ -28,7 +28,7 @@
       vc: null, inv: [], magias: [], extras: [], skx: {}, hist: { aparencia: "", personalidade: "", passado: "", motivo: "", objetivo: "", laco: "", segredo: "", bordao: "" }, notas: "", at: 0 };
   }
   function calc(f) {
-    const c = CL[f.classe] || null, lv = clamp(f.nivel, 1, 10), P = prof(lv);
+    const c = CL[f.classe] || null, lv = clamp(f.nivel, 1, 10), P = (f.profx != null && f.profx !== "") ? +f.profx : prof(lv);
     const A = {};
     AT.forEach(k => {
       let v = +f.base[k] || 10;
@@ -57,6 +57,7 @@
     SK.forEach(([n, a]) => {
       let b = M[a] + ((c && c.skills && c.skills[n]) || 0) + (+(f.skx && f.skx[n]) || 0);
       if (c && c.mutacao) { const i = f.vexOrd.indexOf(n); if (i >= 0) b += [3, 2, 1][i]; }
+      if (f.skset && f.skset[n] != null) b = +f.skset[n];
       skills[n] = b;
     });
     let recMax = 0, recNome = "", recTipo = c ? c.rec.tipo : "";
@@ -68,9 +69,9 @@
     }
     const slotsMax = 5 + M.FOR;
     const slotsUsed = f.inv.reduce((s, i) => s + (i.equip && (i.tipo === "armadura") ? 0 : (+i.slots || 0) * Math.max(1, +i.qtd || 1)), 0);
-    const conj = c && c.conj ? { attr: c.conj.attr, cd: 8 + P + M[c.conj.attr], atk: P + M[c.conj.attr] } : null;
+    const conj = c && c.conj ? { attr: c.conj.attr, cd: (f.cdx != null && f.cdx !== "") ? +f.cdx : 8 + P + M[c.conj.attr], atk: P + M[c.conj.attr] } : null;
     const incDisp = (lv >= 4 ? 2 : 0) + (lv >= 8 ? 2 : 0) - AT.reduce((s, k) => s + (+(f.inc && f.inc[k]) || 0), 0);
-    return { c, sub, lv, P, A, M, pvMax, ca, caFonte: opts[0].n + (esc_ ? " + escudo" : ""), ini: M.DES, skills, recMax, recNome, recTipo, slotsMax, slotsUsed, conj, incDisp, desl: 9 };
+    return { c, sub, lv, P, A, M, pvMax, ca, caFonte: f.caNota ? String(f.caNota) : opts[0].n + (esc_ ? " + escudo" : ""), ini: M.DES, skills, recMax, recNome, recTipo, slotsMax, slotsUsed, conj, incDisp, desl: 9 };
   }
   function ataque(f, k, it) {
     const usaDes = it.dist || it.acu;
@@ -361,10 +362,11 @@
         <div><small>Deslocamento</small><b>9 m</b></div><div><small>Proficiência</small><b>+${k.P}</b></div>
         <div><small>Espaços</small><b class="${k.slotsUsed > k.slotsMax ? "bad" : ""}">${k.slotsUsed}/${k.slotsMax}</b></div></div></div>
       ${morte}${recurso(f, k)}
+      ${(f.profx != null || f.cdx != null || f.skset) ? `<p class="fx-note">Esta ficha usa valores definidos pelo mestre${f.profx != null ? " (proficiência +" + esc(f.profx) + ")" : ""}.</p>` : ""}
       <h3>Atributos e testes de resistência</h3><p class="fx-note">Clique para rolar d20 + modificador. Todos na mesa veem o resultado.</p>
       <div class="fx-attrgrid">${AT.map(a => `<button class="fx-roll" data-roll="d20${sg(k.M[a])}|Teste de ${ATN[a]}"><small>${ATN[a]}</small><b>${k.A[a]}</b><span>${sg(k.M[a])}</span></button>`).join("")}</div>
       ${k.incDisp > 0 ? `<div class="fx-detail"><b>Otimização de Atributos: ${k.incDisp} ponto(s) para distribuir</b><div class="fx-row">${AT.map(a => `<button class="fx-btn sm" data-inc="${a}" ${k.A[a] >= 20 ? "disabled" : ""}>+1 ${a}</button>`).join("")}</div></div>` : ""}
-      <h3>Perícias</h3><div class="fx-skills">${SK.map(([n, a]) => { const fixo = (k.c && k.c.skills && k.c.skills[n]) || (k.c && k.c.mutacao && f.vexOrd.indexOf(n) >= 0); return `<button class="fx-roll fx-sk ${fixo ? "p" : ""}" data-roll="d20${sg(k.skills[n])}|${n}"><span>${n} <small>${a}</small></span><b>${sg(k.skills[n])}</b></button>`; }).join("")}</div>
+      <h3>Perícias</h3><div class="fx-skills">${SK.map(([n, a]) => { const fixo = (f.skset && f.skset[n] != null) || (k.c && k.c.skills && k.c.skills[n]) || (k.c && k.c.mutacao && f.vexOrd.indexOf(n) >= 0); return `<button class="fx-roll fx-sk ${fixo ? "p" : ""}" data-roll="d20${sg(k.skills[n])}|${n}"><span>${n} <small>${a}</small></span><b>${sg(k.skills[n])}</b></button>`; }).join("")}</div>
       <h3>Ataques</h3>${ataques(f, k)}
       <h3>Condições</h3><div class="fx-row wrap">${V.conds.map(c => `<button class="fx-chip ${f.cond.includes(c.n) ? "on" : ""}" data-cond="${esc(c.n)}" title="${esc(c.t.join(" "))}" aria-pressed="${f.cond.includes(c.n)}">${esc(c.n)}</button>`).join("")}</div>`;
   }
@@ -437,7 +439,7 @@
   }
   function tMag(f, k) {
     if (!k.conj) return "";
-    const tag = k.c.conj.tag, list = V.spells.filter(s => s.tag === tag);
+    const tag = k.c.conj.tag, list = V.spells.filter(s => s.tag === tag).map(s => (f.magiasTxt && f.magiasTxt[s.n]) ? Object.assign({}, s, f.magiasTxt[s.n]) : s);
     const known = list.filter(s => f.magias.includes(s.n)), rest = list.filter(s => !f.magias.includes(s.n));
     const card = (s, kn) => `<article class="fx-feat"><span class="fx-lvtag">Nível ${s.lv}${s.tempo ? " · " + esc(s.tempo) : ""}${s.alc ? " · " + esc(s.alc) : ""}</span><p><b>${esc(s.n)}</b></p><p class="sub">${esc(s.ef)}</p><div class="fx-row">${kn ? `<button class="fx-btn sm" data-cast="${esc(s.n)}">Conjurar</button><button class="fx-btn sm" data-forget="${esc(s.n)}">Esquecer</button>` : `<button class="fx-btn sm" data-learn="${esc(s.n)}">Aprender</button>`}</div></article>`;
     return `<div class="fx-stat"><div><small>CD das magias</small><b>${k.conj.cd}</b></div><div><small>Ataque mágico</small><button class="fx-roll" data-roll="d20${sg(k.conj.atk)}|Ataque mágico"><b>${sg(k.conj.atk)}</b></button></div><div><small>Atributo</small><b>${k.conj.attr}</b></div></div>
@@ -525,7 +527,7 @@
     if (d.act === "itemFree") { const n = view.querySelector("#fxItemN").value.trim().slice(0, 60); if (!n) return; f.inv.push({ id: uid(), n, tipo: "outro", slots: clamp(view.querySelector("#fxItemS").value, 0, 5), qtd: 1, nota: "" }); commit(); render(); return; }
     if (d.learn) { if (!f.magias.includes(d.learn)) f.magias.push(d.learn); commit(); render(); return; }
     if (d.forget) { f.magias = f.magias.filter(x => x !== d.forget); commit(); render(); return; }
-    if (d.cast) { const s = V.spells.find(x => x.n === d.cast); const k = calc(f); if (!s) return; if (k.c.conj.tipo === "sintetica") { const i = s.lv - 1, mx = k.c.rec.s[i] ? k.c.rec.s[i][k.lv - 1] : 0; if ((f.slotsUsados[i] || 0) >= mx) { toast("Sem Slots de " + s.lv + "º nível."); return; } f.slotsUsados[i] = (f.slotsUsados[i] || 0) + 1; } else { if ((+f.rec || 0) < s.lv) { toast("Pontos insuficientes."); return; } f.rec = (+f.rec || 0) - s.lv; } if (B().roll) B().roll(f.nome + " conjura " + s.n, [], 0, 20, ""); commit(); render(); toast("Conjurou " + s.n + ". CD " + k.conj.cd + "."); return; }
+    if (d.cast) { const s0 = V.spells.find(x => x.n === d.cast); const s = s0 && f.magiasTxt && f.magiasTxt[s0.n] ? Object.assign({}, s0, f.magiasTxt[s0.n]) : s0; const k = calc(f); if (!s) return; if (k.c.conj.tipo === "sintetica") { const i = s.lv - 1, mx = k.c.rec.s[i] ? k.c.rec.s[i][k.lv - 1] : 0; if ((f.slotsUsados[i] || 0) >= mx) { toast("Sem Slots de " + s.lv + "º nível."); return; } f.slotsUsados[i] = (f.slotsUsados[i] || 0) + 1; } else { if ((+f.rec || 0) < s.lv) { toast("Pontos insuficientes."); return; } f.rec = (+f.rec || 0) - s.lv; } if (B().roll) B().roll(f.nome + " conjura " + s.n, [], 0, 20, ""); commit(); render(); toast("Conjurou " + s.n + ". CD " + k.conj.cd + "."); return; }
   }
   let inT = null;
   function onInput(e) {
