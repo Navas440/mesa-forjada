@@ -1,0 +1,16 @@
+{
+  "name": "Mesa Forjada · Universo Vexon",
+  "short_name": "Mesa Forjada",
+  "description": "Mesa de RPG 3D do Universo Vexon: Nova Varnhold e Vexon City.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b0a",
+  "theme_color": "#101815",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

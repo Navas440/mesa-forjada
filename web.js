@@ -224,5 +224,16 @@
     if (tok) { try { start(await rpc("mf_me", { p_token: tok })); return; } catch (e) { try { localStorage.removeItem(KEY); } catch (er) {} } }
     buildLogin();
   }
+  /* instalar como app no PC (Chrome / Edge) */
+  let installEvt = null;
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); installEvt = e;
+    const b = document.getElementById("instApp"); if (!b || standalone()) return;
+    b.hidden = false; b.textContent = "Instalar no PC";
+    b.onclick = async () => { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; b.hidden = true; if (r && r.outcome !== "accepted") b.hidden = false; };
+  });
+  window.addEventListener("appinstalled", () => { const b = document.getElementById("instApp"); if (b) b.hidden = true; });
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
