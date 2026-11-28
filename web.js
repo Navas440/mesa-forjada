@@ -158,27 +158,31 @@
 
   /* ---------- tela de login ---------- */
   const CSS = `
-  #mfLogin{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;color:#efe9dc;background:linear-gradient(180deg,rgba(6,10,9,.6),rgba(6,10,9,.94) 70%),url(mapa/mundo.webp) center/cover #070b0a;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:auto}
-  #mfLogin .box{width:min(420px,100%);background:rgba(16,24,21,.9);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:24px;display:grid;gap:14px;backdrop-filter:blur(8px)}
-  #mfLogin .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#3fd0c0}
-  #mfLogin h1{margin:2px 0 0;font:700 44px/1 "Alegreya SC",Georgia,serif;color:#fff;text-shadow:0 4px 30px rgba(214,64,42,.45)}
-  #mfLogin .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.35);padding:4px;border-radius:12px}
-  #mfLogin .tabs button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#cfc8b8;font:inherit;font-weight:700;cursor:pointer}
-  #mfLogin .tabs button[aria-selected=true]{background:#d6402a;color:#fff}
-  #mfLogin label{display:grid;gap:4px;font-size:14px;color:#cfc8b8}
-  #mfLogin input{min-height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.4);color:#fff;font:inherit;font-size:16px;padding:0 12px}
-  #mfLogin input:focus-visible,#mfLogin button:focus-visible{outline:3px solid #d6402a;outline-offset:2px}
-  #mfLogin .go{min-height:50px;border:0;border-radius:12px;background:#d6402a;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+  #mfLogin{position:fixed;inset:0;z-index:40;overflow:auto;color:#ece4d2;background:linear-gradient(90deg,rgba(7,11,10,.96) 0,rgba(7,11,10,.55) 480px,rgba(7,11,10,.08) 62%,rgba(7,11,10,.35)),linear-gradient(0deg,rgba(7,11,10,.8),rgba(7,11,10,0) 34%),url(mapa/mundo.webp) center/cover #070b0a;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif}
+  #mfLogin .box{width:min(460px,100%);min-height:100%;box-sizing:border-box;padding:44px 36px 28px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(180deg,rgba(10,19,16,.97),rgba(10,19,16,.93));border-right:1px solid rgba(201,162,74,.28);box-shadow:24px 0 60px rgba(0,0,0,.35)}
+  #mfLogin h1{display:flex;align-items:center;gap:12px;margin:0;font:700 clamp(38px,4.4vw,50px)/1 "Alegreya SC",Georgia,serif;color:#ece4d2}
+  #mfLogin h1 svg{width:36px;height:36px;flex:none;color:#c9a24a}
+  #mfLogin .mf-sub{margin:0 0 8px;color:#cfc6b2;font-size:17px;max-width:36ch}
+  #mfLogin .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.3);padding:4px;border-radius:12px;border:1px solid rgba(236,228,210,.12)}
+  #mfLogin .tabs button{min-height:40px;border:1px solid transparent;border-radius:9px;background:transparent;color:#cfc6b2;font:inherit;font-weight:700;cursor:pointer}
+  #mfLogin .tabs button[aria-selected=true]{background:rgba(201,162,74,.16);border-color:rgba(201,162,74,.6);color:#ece4d2}
+  #mfLogin label{display:grid;gap:4px;font-size:14px;color:#9fab9f}
+  #mfLogin input{min-height:48px;border-radius:10px;border:1px solid rgba(236,228,210,.18);background:rgba(0,0,0,.35);color:#ece4d2;font:inherit;font-size:17px;padding:0 12px}
+  #mfLogin input:hover{border-color:rgba(201,162,74,.6)}
+  #mfLogin input:focus-visible,#mfLogin button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}
+  #mfLogin .go{min-height:54px;margin-top:4px;border:0;border-radius:12px;background:#d6402a;color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(214,64,42,.28)}
+  #mfLogin .go:hover{background:#c13620}
   #mfLogin .go[disabled]{opacity:.6;cursor:wait}
-  #mfLogin .err{margin:0;color:#ff9b8a;font-size:14px;min-height:1.2em}
-  #mfLogin .note{margin:0;color:#a9b3ab;font-size:13px}
-  #mfLogin .show{display:flex;gap:8px;align-items:center;font-size:14px;color:#cfc8b8}#mfLogin .show input{min-height:0;width:18px;height:18px;accent-color:#d6402a}`;
+  #mfLogin .err{margin:0;color:#ff9b8a;font-size:15px;min-height:1.2em}
+  #mfLogin .note{margin:0;padding-top:14px;border-top:1px solid rgba(201,162,74,.28);color:#9fab9f;font-size:14px}
+  #mfLogin .show{display:flex;gap:9px;align-items:center;font-size:15px;color:#cfc6b2}#mfLogin .show input{min-height:0;width:18px;height:18px;margin:0;accent-color:#d6402a}
+  @media (max-width:900px){#mfLogin{background:linear-gradient(180deg,rgba(7,11,10,.25),rgba(7,11,10,.92) 260px),url(mapa/mundo.webp) center top/cover #070b0a}#mfLogin .box{width:100%;min-height:0;margin-top:150px;padding:28px 20px 24px;border-right:0;border-top:1px solid rgba(201,162,74,.28);border-radius:18px 18px 0 0;justify-content:flex-start}}`;
 
   function buildLogin(msg) {
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     const w = document.createElement("div"); w.id = "mfLogin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "mfT");
     w.innerHTML = `<form class="box" novalidate>
-      <div><div class="kick">Universo Vexon</div><h1 id="mfT">Mesa Forjada</h1></div>
+      <div><h1 id="mfT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 7l5 8H7z"/><path d="M12 2v5M3 7l4 8M21 7l-4 8M3 17l4-2M21 17l-4-2M7 15l5 7 5-7"/></svg>Mesa Forjada</h1></div><p class="mf-sub">Nova Varnhold e Vexon City. Entre com seu nome para pegar seu lugar na mesa.</p>
       <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-m="in">Entrar</button><button type="button" role="tab" aria-selected="false" data-m="up">Criar conta</button></div>
       <label>Nome<input id="mfNome" autocomplete="username" maxlength="20" required></label>
       <label>Senha<input id="mfSenha" type="password" autocomplete="current-password" maxlength="72" required></label>

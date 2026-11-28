@@ -6,7 +6,7 @@
 <title>Mesa Forjada · Universo Vexon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: lúdico e tátil, como uma mesa de RPG de verdade
    IDEA: mesa de feltro com bandeja de dados, agora com o pacote do universo Vexon
@@ -113,45 +113,91 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 @media(max-width:600px){h1{font-size:22px}.sub{display:none}.hbar{margin-left:0}}
 
 /* menu de entrada */
-.lobby{position:fixed;inset:0;z-index:20;display:none;overflow:auto;color:#efe9dc;background:#070b0a}
+.lobby{--lb-ink:#ece4d2;--lb-mute:#9fab9f;--lb-rail:#0a1310;--lb-brass:#c9a24a;--lb-line:rgba(201,162,74,.28);--lb-soft:rgba(236,228,210,.16);position:fixed;inset:0;z-index:20;display:none;overflow:auto;color:var(--lb-ink);background:#070b0a;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif}
 .lobby.on{display:block}
-.lb-bg{position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,10,9,.55),rgba(6,10,9,.92) 70%),url(mapa/mundo.webp) center/cover;filter:saturate(1.1);pointer-events:none}
-.lb-wrap{position:relative;max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) 20px 40px;display:grid;gap:22px}
-.lb-kick{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#3fd0c0}
-.lb-head h2{font:700 clamp(40px,6vw,72px)/1 "Alegreya SC",Georgia,serif;margin:6px 0 8px;color:#fff;text-shadow:0 4px 30px rgba(214,64,42,.45)}
-.lb-table{font:700 22px/1.2 "Alegreya SC",serif;margin:0;color:#ffd38a}
-.lb-msg{margin:6px 0 0;max-width:70ch;color:#cfc8b8}
-.lb-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
-.lb-card{background:rgba(16,24,21,.86);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;display:grid;gap:12px;backdrop-filter:blur(6px)}
-.lb-card h3{margin:0;font:700 19px/1.2 "Alegreya SC",serif;color:#fff}
-.lb-card p{margin:0}.lb-card .note{color:#a9b3ab;font-size:14px}
-.lb-me{display:flex;align-items:center;gap:12px}.lb-me img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #3fd0c0}
-.lb-me b{display:block;font-size:17px}.lb-me small{color:#a9b3ab}
-.lb-card .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#efe9dc}
-.lb-card .btn.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;min-height:48px;font-size:17px}
-.lb-card input[type=text]{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2);color:#fff}
-.lb-card label.f{display:grid;gap:4px;font-size:14px;color:#cfc8b8}
+.lb-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#070b0a}
+.lb-bg::before{content:"";position:absolute;inset:-6%;background:url(mapa/mundo.webp) center/cover;filter:saturate(1.15) brightness(.92);animation:lbPan 80s ease-in-out infinite alternate}
+.lb-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,10,.96) 0,rgba(7,11,10,.6) 480px,rgba(7,11,10,.08) 62%,rgba(7,11,10,.35)),linear-gradient(0deg,rgba(7,11,10,.85),rgba(7,11,10,0) 34%)}
+@keyframes lbPan{from{transform:translate3d(-2.5%,1.5%,0) scale(1.02)}to{transform:translate3d(2.5%,-1.5%,0) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.lb-bg::before{animation:none}}
+.lb-wrap{position:relative;width:min(460px,100%);min-height:100%;box-sizing:border-box;padding:34px 36px 26px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(180deg,rgba(10,19,16,.97),rgba(10,19,16,.93));border-right:1px solid var(--lb-line);box-shadow:24px 0 60px rgba(0,0,0,.35)}
+.lb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lb-head{display:grid;gap:10px}
+.lb-head h2{display:flex;align-items:center;gap:9px;margin:0;font:700 19px/1 "Alegreya SC",Georgia,serif;color:var(--lb-brass);letter-spacing:.01em}
+.lb-head h2 svg{width:20px;height:20px;flex:none}
+.lb-table{margin:6px 0 0;font:700 clamp(36px,4.4vw,52px)/1.02 "Alegreya SC",Georgia,serif;color:var(--lb-ink);text-wrap:balance}
+.lb-head:has(#lbTable[hidden]) h2{font-size:clamp(36px,4.4vw,52px);color:var(--lb-ink);margin-top:6px}
+.lb-head:has(#lbTable[hidden]) h2 svg{width:34px;height:34px}
+.lb-msg{margin:4px 0 0;padding-left:14px;border-left:2px solid var(--lb-brass);font-style:italic;font-size:17px;color:#d8ceb6;max-width:42ch}
+.lb-msg::before{content:"Recado do mestre";display:block;font-style:normal;font-size:13px;color:var(--lb-mute);margin-bottom:2px}
+.lb-wrap:has(#lbGM:not([hidden])) .lb-head :is(#lbTable,#lbMsg){display:none}
+.lb-wrap:has(#lbGM:not([hidden])) .lb-head h2{font-size:19px;color:var(--lb-brass);margin-top:0}
+.lb-wrap:has(#lbGM:not([hidden])) .lb-head h2 svg{width:20px;height:20px}
+.lb-mode{display:flex;flex-direction:column;gap:16px}
+.lb-mode[hidden],#lbLocal[hidden]{display:none}
+.lb-mode p{margin:0}.lb-mode .note{color:var(--lb-mute);font-size:15px}
+.lb-field{display:grid;gap:2px}
+.lb-field>span{font-size:13px;color:var(--lb-mute)}
+.lb-field input{all:unset;box-sizing:border-box;width:100%;padding:4px 0 6px;border-bottom:1px dashed rgba(201,162,74,.4);color:var(--lb-ink);transition:border-color .15s}
+.lb-field input::placeholder{color:rgba(236,228,210,.38)}
+.lb-field input:hover{border-bottom-color:var(--lb-brass)}
+.lb-field input:focus-visible{border-bottom:1px solid var(--lb-brass);outline:none;box-shadow:0 2px 0 var(--lb-brass)}
+.lb-field.big input{font:700 clamp(32px,3.8vw,46px)/1.08 "Alegreya SC",Georgia,serif}
+.lb-field.quote input{font-style:italic;font-size:17px;color:#d8ceb6}
+.lb-me{display:flex;align-items:center;gap:14px;padding-top:18px;border-top:1px solid var(--lb-line)}
+.lb-me img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#1b2a24;border:2px solid #38e1ff;box-shadow:0 0 0 4px rgba(56,225,255,.12)}
+#lbGM .lb-me{border-top:0;padding-top:6px}#lbGM .lb-me img{border-color:#ff3fd0;box-shadow:0 0 0 4px rgba(255,63,208,.12)}
+.lb-me b{display:block;font-size:18px;line-height:1.2}.lb-me small{color:var(--lb-mute);font-size:14px}
+.lobby .btn{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--lb-soft);background:rgba(236,228,210,.04);color:var(--lb-ink);font:500 15px/1.2 "Alegreya Sans",sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.lobby .btn:hover{border-color:var(--lb-brass);background:rgba(201,162,74,.08)}
+.lobby .btn:focus-visible,.lb-role:focus-visible,.lb-char:focus-visible,.lobby input[type=checkbox]:focus-visible{outline:3px solid var(--lb-brass);outline-offset:2px}
+.lobby .btn.main{min-height:54px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 18px/1 "Alegreya Sans",sans-serif;box-shadow:0 8px 24px rgba(214,64,42,.28)}
+.lobby .btn.main:hover{background:#c13620}
+.lb-alt{display:flex;flex-wrap:wrap;gap:8px}.lb-alt .btn{flex:1 1 auto}
 .lb-row{display:flex;gap:8px;flex-wrap:wrap}.lb-row>*{flex:1 1 auto}
-.lb-steps{margin:0;padding-left:20px;display:grid;gap:6px;color:#cfc8b8;font-size:14px}.lb-steps b{color:#fff}
-.lb-roles{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.lb-role{all:unset;cursor:pointer;display:grid;gap:8px;padding:22px;border-radius:16px;background:rgba(16,24,21,.86);border:2px solid rgba(255,255,255,.14);transition:border-color .15s,transform .15s}
-.lb-role:hover,.lb-role:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
-.lb-role b{font:700 24px/1.1 "Alegreya SC",serif;color:#fff}.lb-role span{color:#cfc8b8;font-size:15px}
-.lb-status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfc8b8}.lb-status i{width:10px;height:10px;border-radius:50%;background:#777}.lb-status.ok i{background:#3fe08a;box-shadow:0 0 10px #3fe08a}
-.lb-chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:340px;overflow:auto;padding:2px}
-.lb-char{all:unset;cursor:pointer;display:grid;gap:4px;justify-items:center;text-align:center;padding:8px 6px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25)}
-.lb-char:hover,.lb-char:focus-visible{border-color:#3fd0c0}
-.lb-char[aria-disabled=true]{opacity:.5;cursor:default}
-.lb-char.mine{opacity:1;cursor:default;border-color:#38e1ff;background:rgba(56,225,255,.12)}
-.lb-char .pt{width:64px;height:64px;border-radius:50%;background:#223 center 18%/cover;display:grid;place-items:center;font:700 26px "Alegreya SC",serif;color:#fff;border:2px solid var(--c,#888)}
-.lb-char b{font-size:13px;line-height:1.15;color:#fff}.lb-char small{font-size:12px;color:#a9b3ab}
-.lb-people{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lb-people li{display:flex;align-items:center;gap:8px;font-size:15px}.lb-people li small{margin-left:auto;color:#a9b3ab}
-.lb-people .sw{width:10px;height:10px;border-radius:50%}
-.lb-req{display:grid;gap:8px}.lb-req li{list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;background:rgba(0,0,0,.3);padding:8px;border-radius:10px}
-.lb-req li span{flex:1 1 140px}.lb-req{margin:0;padding:0}
-.lb-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;color:#a9b3ab;font-size:14px}
-.lb-ficha{display:grid;gap:8px;padding:10px;border-radius:12px;background:rgba(63,208,192,.08);border:1px solid rgba(63,208,192,.3)}.lb-ficha .note{margin:0;color:#cfc8b8;font-size:14px}.lb-ficha:empty{display:none}
-.lb-foot input{width:18px;height:18px;accent-color:var(--acc)}
+.lb-sec{display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--lb-line)}
+.lb-sec h3{margin:0;font:700 21px/1.15 "Alegreya SC",Georgia,serif;color:var(--lb-ink)}
+.lb-steps{margin:0;padding-left:20px;display:grid;gap:6px;color:#cfc6b2;font-size:15px}.lb-steps b{color:var(--lb-ink)}
+.lobby input#lbLink{box-sizing:border-box;width:100%;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--lb-soft);background:rgba(0,0,0,.35);color:var(--lb-ink);font:14px/1 ui-monospace,Consolas,monospace}
+.lb-roles{display:grid;gap:12px}
+.lb-role{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;padding:18px 18px 18px 20px;border-radius:12px;border:1px solid var(--lb-soft);background:rgba(236,228,210,.03);position:relative;transition:border-color .15s,background .15s}
+.lb-role::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:transparent;transition:background .15s}
+.lb-role:hover{border-color:var(--lb-brass);background:rgba(201,162,74,.07)}.lb-role:hover::before{background:var(--acc)}
+.lb-role b{font:700 24px/1.1 "Alegreya SC",serif;color:var(--lb-ink)}.lb-role span{color:#cfc6b2;font-size:15px}
+.lb-local-note{margin:0;color:var(--lb-mute);font-size:15px}
+.lb-status{display:inline-flex;align-items:center;gap:9px;font-size:15px;color:#cfc6b2;margin:0}.lb-status i{width:9px;height:9px;border-radius:50%;background:#6b736e;flex:none}.lb-status.ok i{background:#3fe08a;box-shadow:0 0 0 4px rgba(63,224,138,.16)}
+.lb-chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:420px;overflow:auto;padding:3px}
+.lb-char{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;justify-items:center;text-align:center;padding:12px 6px 10px;border-radius:12px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.lb-char:hover{border-color:var(--lb-brass);background:rgba(201,162,74,.07)}
+.lb-char[aria-disabled=true]{opacity:.45;cursor:default}.lb-char[aria-disabled=true]:hover{border-color:transparent;background:none}
+.lb-char.mine,.lb-char.mine:hover{opacity:1;border-color:rgba(56,225,255,.55);background:rgba(56,225,255,.08)}
+.lb-char .pt{width:78px;height:78px;border-radius:50%;background:#1d2a25 center 16%/cover;display:grid;place-items:center;font:700 30px "Alegreya SC",serif;color:#fff;box-shadow:0 0 0 2px var(--c,#888),0 0 0 5px rgba(10,19,16,.9),0 0 0 6px rgba(201,162,74,.35)}
+.lb-char.mine .pt{box-shadow:0 0 0 2px #38e1ff,0 0 0 5px rgba(10,19,16,.9),0 0 0 7px rgba(56,225,255,.4)}
+.lb-char b{font-size:15px;line-height:1.15;color:var(--lb-ink)}.lb-char small{font-size:13px;color:var(--lb-mute)}
+.lb-seats{position:fixed;left:calc(min(460px,100%) + 40px);right:40px;bottom:34px;display:grid;gap:10px;justify-items:start}
+.lb-seats h3{margin:0;font:700 18px/1 "Alegreya SC",serif;color:var(--lb-ink);text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.lb-people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.lb-people li{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(10,19,16,.82);border:1px solid var(--lb-soft);font-size:15px;backdrop-filter:blur(6px)}
+.lb-people li small{color:var(--lb-mute);font-size:13px}
+.lb-people li small::before{content:"";display:inline-block;width:1px;height:12px;margin:0 8px -1px 0;background:var(--lb-soft)}
+.lb-people .sw{width:9px;height:9px;border-radius:50%;flex:none}
+.lb-req{display:grid;gap:8px;margin:0;padding:0}.lb-req li{list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;background:rgba(201,162,74,.07);border:1px solid var(--lb-line);padding:10px;border-radius:10px}
+.lb-req li span{flex:1 1 160px}.lb-req li .btn{min-height:36px}.lb-req li .btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lb-check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:#cfc6b2}
+.lobby input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--acc)}
+.lb-ficha{display:grid;gap:10px;padding:14px;border-radius:12px;background:rgba(201,162,74,.06);border:1px solid var(--lb-line)}.lb-ficha .note{margin:0;color:#d8ceb6;font-size:15px}.lb-ficha:empty{display:none}
+.lb-ficha .btn.main{min-height:44px;font-size:16px;background:transparent;border:1px solid var(--lb-brass);color:var(--lb-ink);box-shadow:none}.lb-ficha .btn.main:hover{background:rgba(201,162,74,.12)}
+.lb-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-top:16px;border-top:1px solid var(--lb-line);color:var(--lb-mute);font-size:14px}
+.lb-foot label{display:flex;gap:9px;align-items:center;color:#cfc6b2}
+#lbLoad{margin:0}
+@media (max-width:900px){
+ .lb-bg::after{background:linear-gradient(180deg,rgba(7,11,10,.25),rgba(7,11,10,.92) 260px)}
+ .lb-wrap{width:100%;min-height:0;margin-top:150px;padding:26px 20px 22px;border-right:0;border-top:1px solid var(--lb-line);border-radius:18px 18px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.4)}
+ .lb-seats{position:static}
+ .lb-seats h3{text-shadow:none}
+ .lb-chars{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+ .lb-char .pt{width:68px;height:68px}
+}
 #reqToast{position:fixed;right:16px;bottom:16px;z-index:12;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
 #reqToast .t{background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:12px;display:grid;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #reqToast .t .lb-row .btn{min-height:36px}
@@ -276,72 +322,67 @@ body.player .vx-gm{display:none!important}
 <div class="lobby on" id="lobby" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
  <div class="lb-bg"></div>
  <div class="lb-wrap">
-  <div class="lb-head"><div class="lb-kick">Universo Vexon · Nova Varnhold &amp; Vexon City</div><h2 id="lbTitle">Mesa Forjada</h2><p class="lb-table" id="lbTable"></p><p class="lb-msg" id="lbMsg"></p></div>
+  <div class="lb-head">
+   <h2 id="lbTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 7l5 8H7z"/><path d="M12 2v5M3 7l4 8M21 7l-4 8M3 17l4-2M21 17l-4-2M7 15l5 7 5-7"/></svg>Mesa Forjada</h2>
+   <p class="lb-table" id="lbTable" hidden></p>
+   <p class="lb-msg" id="lbMsg" hidden></p>
+  </div>
   <p id="lbLoad" class="lb-status"><i></i>Conectando à sua conta do Claude…</p>
 
   <div id="lbLocal" hidden>
    <div class="lb-roles">
-    <button class="lb-role" id="lbLocGM"><b>Entrar como Mestre</b><span>Monta o mapa, coloca tokens, controla a cena e o que os jogadores veem.</span></button>
-    <button class="lb-role" id="lbLocPL"><b>Entrar como Jogador</b><span>Move só os seus tokens, rola dados e vê o mapa pelos olhos do personagem.</span></button>
+    <button class="lb-role" id="lbLocGM"><b>Entrar como mestre</b><span>Monta o mapa, coloca tokens, controla a cena e o que os jogadores veem.</span></button>
+    <button class="lb-role" id="lbLocPL"><b>Entrar como jogador</b><span>Move só os seus tokens, rola dados e vê o mapa pelos olhos do personagem.</span></button>
    </div>
-   <p style="margin:14px 0 0;color:#cfc8b8;font-size:15px">Você está jogando neste computador. Para jogar com amigos online, abra a mesa pelo Claude (no app ou em claude.ai).</p>
+   <p class="lb-local-note" style="margin-top:14px">Você está jogando neste computador. Para jogar com amigos online, abra a mesa pelo Claude (no app ou em claude.ai).</p>
   </div>
 
-  <div id="lbGM" class="lb-grid" hidden>
-   <div class="lb-card">
-    <div class="lb-me"><img id="lbGMav" alt=""><div><b id="lbGMname">Você</b><small>Mestre desta mesa</small></div></div>
-    <label class="f">Nome da mesa<input type="text" id="lbName" maxlength="60" placeholder="Ex.: Campanha Setor 9"></label>
-    <label class="f">Recado para os jogadores<input type="text" id="lbNote" maxlength="160" placeholder="Ex.: Sessão sexta 20h, tragam a ficha"></label>
-    <button class="btn main" id="lbGMgo">Entrar como Mestre</button>
-    <div class="lb-ficha" id="lbFichaGM"></div>
-    <button class="btn" id="lbGMpv">Entrar vendo como jogador</button>
-    <div class="lb-row"><button class="btn" id="lbVxM">Abrir Mestre: Vexon</button><button class="btn" id="lbVxT">Abrir Estigma: Terminal</button></div>
-   </div>
-   <div class="lb-card">
-    <h3>Convidar amigos</h3>
+  <div id="lbGM" class="lb-mode" hidden>
+   <label class="lb-field big"><span>Nome da sessão</span><input type="text" id="lbName" maxlength="60" placeholder="Dê um nome à sessão"></label>
+   <label class="lb-field quote"><span>Recado para os jogadores</span><input type="text" id="lbNote" maxlength="160" placeholder="Ex.: sexta 20h, tragam a ficha"></label>
+   <div class="lb-me"><img id="lbGMav" alt=""><div><b id="lbGMname">Você</b><small>Mestre desta mesa</small></div></div>
+   <button class="btn main" id="lbGMgo">Entrar como mestre</button>
+   <div class="lb-alt"><button class="btn" id="lbGMpv">Ver como jogador</button><button class="btn" id="lbVxM">Mestre: Vexon</button><button class="btn" id="lbVxT">Estigma: Terminal</button></div>
+   <div class="lb-ficha" id="lbFichaGM"></div>
+   <section class="lb-sec" aria-labelledby="lbInvT">
+    <h3 id="lbInvT">Convidar amigos</h3>
     <ol class="lb-steps" id="lbSteps">
      <li>No Claude, abra o menu <b>Compartilhar</b> desta mesa e adicione seus amigos com permissão de <b>Contribuidor</b> (só "ver" não deixa mover tokens nem rolar dados).</li>
      <li>Mande o link abaixo. Cada amigo precisa estar logado numa conta do Claude.</li>
      <li>Quando ele abrir, escolhe um personagem e você aceita o pedido.</li>
     </ol>
-    <p id="lbCode" hidden style="font-size:15px">Código de convite: <b id="lbCodeV" style="color:#ffd38a;letter-spacing:.06em"></b></p>
+    <p id="lbCode" hidden style="font-size:15px">Código de convite: <b id="lbCodeV" style="color:var(--lb-brass);letter-spacing:.06em"></b></p>
     <input type="text" id="lbLink" readonly aria-label="Link da mesa">
     <div class="lb-row"><button class="btn" id="lbCopy">Copiar link</button><button class="btn" id="lbCopyMsg">Copiar convite</button></div>
     <a class="btn" id="lbWa" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Enviar convite no WhatsApp</a>
-   </div>
-   <div class="lb-card">
-    <h3>Na sala agora</h3>
-    <ul class="lb-people" id="lbPeopleGM"></ul>
-    <h3 style="font-size:16px">Pedidos de personagem</h3>
+   </section>
+   <section class="lb-sec" aria-labelledby="lbReqT">
+    <h3 id="lbReqT">Pedidos de personagem</h3>
     <ul class="lb-req" id="lbReqs"></ul>
-    <p class="note" id="lbReqEmpty">Nenhum pedido ainda.</p>
-    <label class="lb-foot" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><input type="checkbox" id="lbAuto" style="flex:none;margin-top:2px"> Aceitar pedidos automaticamente (personagens livres)</label>
-   </div>
+    <p class="note" id="lbReqEmpty">Nenhum pedido ainda. Quando um jogador escolher um personagem, o pedido aparece aqui.</p>
+    <label class="lb-check"><input type="checkbox" id="lbAuto"> Aceitar pedidos automaticamente (personagens livres)</label>
+   </section>
+   <div class="lb-seats"><h3>Na sala agora</h3><ul class="lb-people" id="lbPeopleGM"></ul></div>
   </div>
 
-  <div id="lbPL" class="lb-grid" hidden>
-   <div class="lb-card">
-    <div class="lb-me"><img id="lbPLav" alt=""><div><b id="lbPLname">Você</b><small>Jogador</small></div></div>
-    <p class="lb-status" id="lbGMon"><i></i><span>Aguardando o mestre abrir a mesa</span></p>
-    <p class="note" id="lbMine">Você ainda não tem personagem. Escolha um ao lado e o mestre aprova.</p>
-    <div class="lb-ficha" id="lbFicha"></div>
-    <button class="btn main" id="lbPLgo">Entrar na mesa</button>
-    <button class="btn" id="lbPLfp" hidden>Entrar na visão do personagem</button>
-    <button class="btn" id="lbPLvx">Abrir Estigma: Terminal</button>
-    <p class="note" id="lbPerm" hidden></p>
-   </div>
-   <div class="lb-card">
-    <h3>Escolha seu personagem</h3>
+  <div id="lbPL" class="lb-mode" hidden>
+   <div class="lb-me"><img id="lbPLav" alt=""><div><b id="lbPLname">Você</b><small>Jogador</small></div></div>
+   <p class="lb-status" id="lbGMon"><i></i><span>Aguardando o mestre abrir a mesa</span></p>
+   <p class="note" id="lbMine">Você ainda não tem personagem. Escolha um abaixo e o mestre aprova.</p>
+   <button class="btn main" id="lbPLgo">Entrar na mesa</button>
+   <button class="btn" id="lbPLfp" hidden>Entrar na visão do personagem</button>
+   <div class="lb-alt"><button class="btn" id="lbPLvx">Estigma: Terminal</button></div>
+   <div class="lb-ficha" id="lbFicha"></div>
+   <p class="note" id="lbPerm" hidden></p>
+   <section class="lb-sec" aria-labelledby="lbCharT">
+    <h3 id="lbCharT">Escolha seu personagem</h3>
     <div class="lb-chars" id="lbChars"></div>
     <p class="note" id="lbCharsEmpty" hidden>O mestre ainda não colocou personagens neste mapa. Peça para ele colocar o seu.</p>
-   </div>
-   <div class="lb-card">
-    <h3>Na sala agora</h3>
-    <ul class="lb-people" id="lbPeoplePL"></ul>
-   </div>
+   </section>
+   <div class="lb-seats"><h3>Na sala agora</h3><ul class="lb-people" id="lbPeoplePL"></ul></div>
   </div>
 
-  <div class="lb-foot"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lbSkip"> Abrir direto na mesa da próxima vez</label><span>Você pode voltar a este menu pelo botão "Menu" no topo.</span></div>
+  <div class="lb-foot"><label><input type="checkbox" id="lbSkip"> Abrir direto na mesa da próxima vez</label><span>Para voltar aqui, use o botão Menu no topo.</span></div>
  </div>
 </div>
 <div id="reqToast" aria-live="polite"></div>
@@ -1749,7 +1790,7 @@ const LB=(function(){const el=$('#lobby');let mode='load',reqs=[],asked=null,las
  const updWa=()=>{$('#lbWa').href='https://wa.me/?text='+encodeURIComponent(inviteText())};updWa();
  async function copy(t,b){const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado!'}catch(e){$('#lbLink').focus();$('#lbLink').select();b.textContent='Selecionado: use Ctrl+C'}setTimeout(()=>b.textContent=old,1800)}
  $('#lbCopy').addEventListener('click',e=>copy(INVITE,e.currentTarget));$('#lbCopyMsg').addEventListener('click',e=>copy(inviteText(),e.currentTarget));
- function show(){el.classList.add('on');render();setTimeout(()=>{const b=el.querySelector('.lb-card .btn.main:not([hidden]),.lb-role');const vis=b&&b.offsetParent;if(vis)b.focus()},50)}
+ function show(){el.classList.add('on');render();setTimeout(()=>{const b=el.querySelector('.lb-mode:not([hidden]) > .btn.main:not([hidden]),#lbLocal:not([hidden]) .lb-role');const vis=b&&b.offsetParent;if(vis)b.focus()},50)}
  function hide(){el.classList.remove('on')}
  $('#lobbyBtn').addEventListener('click',show);
  el.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode!=='load'){hide()}});
