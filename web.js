@@ -158,15 +158,15 @@
 
   /* ---------- tela de login ---------- */
   const CSS = `
-  #mfLogin{position:fixed;inset:0;z-index:40;overflow:auto;color:#ece4d2;background:linear-gradient(90deg,rgba(7,11,10,.96) 0,rgba(7,11,10,.55) 480px,rgba(7,11,10,.08) 62%,rgba(7,11,10,.35)),linear-gradient(0deg,rgba(7,11,10,.8),rgba(7,11,10,0) 34%),url(mapa/mundo.webp) center/cover #070b0a;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif}
-  #mfLogin .box{width:min(460px,100%);min-height:100%;box-sizing:border-box;padding:44px 36px 28px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(180deg,rgba(10,19,16,.97),rgba(10,19,16,.93));border-right:1px solid rgba(201,162,74,.28);box-shadow:24px 0 60px rgba(0,0,0,.35)}
+  #mfLogin{position:fixed;inset:0;z-index:40;overflow:auto;color:#ece4d2;background:linear-gradient(90deg,rgba(9,9,20,.96) 0,rgba(9,9,20,.55) 480px,rgba(9,9,20,.08) 62%,rgba(9,9,20,.35)),linear-gradient(0deg,rgba(9,9,20,.8),rgba(9,9,20,0) 34%),url(mapa/mundo.webp) center/cover #0a0a17;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif}
+  #mfLogin .box{width:min(460px,100%);min-height:100%;box-sizing:border-box;padding:44px 36px 28px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(180deg,rgba(15,15,30,.97),rgba(15,15,30,.93));border-right:1px solid rgba(201,162,74,.28);box-shadow:24px 0 60px rgba(0,0,0,.35)}
   #mfLogin h1{display:flex;align-items:center;gap:12px;margin:0;font:700 clamp(38px,4.4vw,50px)/1 "Alegreya SC",Georgia,serif;color:#ece4d2}
   #mfLogin h1 svg{width:36px;height:36px;flex:none;color:#c9a24a}
   #mfLogin .mf-sub{margin:0 0 8px;color:#cfc6b2;font-size:17px;max-width:36ch}
   #mfLogin .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.3);padding:4px;border-radius:12px;border:1px solid rgba(236,228,210,.12)}
   #mfLogin .tabs button{min-height:40px;border:1px solid transparent;border-radius:9px;background:transparent;color:#cfc6b2;font:inherit;font-weight:700;cursor:pointer}
   #mfLogin .tabs button[aria-selected=true]{background:rgba(201,162,74,.16);border-color:rgba(201,162,74,.6);color:#ece4d2}
-  #mfLogin label{display:grid;gap:4px;font-size:14px;color:#9fab9f}
+  #mfLogin label{display:grid;gap:4px;font-size:14px;color:#a3a3b8}
   #mfLogin input{min-height:48px;border-radius:10px;border:1px solid rgba(236,228,210,.18);background:rgba(0,0,0,.35);color:#ece4d2;font:inherit;font-size:17px;padding:0 12px}
   #mfLogin input:hover{border-color:rgba(201,162,74,.6)}
   #mfLogin input:focus-visible,#mfLogin button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}
@@ -174,9 +174,9 @@
   #mfLogin .go:hover{background:#c13620}
   #mfLogin .go[disabled]{opacity:.6;cursor:wait}
   #mfLogin .err{margin:0;color:#ff9b8a;font-size:15px;min-height:1.2em}
-  #mfLogin .note{margin:0;padding-top:14px;border-top:1px solid rgba(201,162,74,.28);color:#9fab9f;font-size:14px}
+  #mfLogin .note{margin:0;padding-top:14px;border-top:1px solid rgba(201,162,74,.28);color:#a3a3b8;font-size:14px}
   #mfLogin .show{display:flex;gap:9px;align-items:center;font-size:15px;color:#cfc6b2}#mfLogin .show input{min-height:0;width:18px;height:18px;margin:0;accent-color:#d6402a}
-  @media (max-width:900px){#mfLogin{background:linear-gradient(180deg,rgba(7,11,10,.25),rgba(7,11,10,.92) 260px),url(mapa/mundo.webp) center top/cover #070b0a}#mfLogin .box{width:100%;min-height:0;margin-top:150px;padding:28px 20px 24px;border-right:0;border-top:1px solid rgba(201,162,74,.28);border-radius:18px 18px 0 0;justify-content:flex-start}}`;
+  @media (max-width:900px){#mfLogin{background:linear-gradient(180deg,rgba(9,9,20,.25),rgba(9,9,20,.92) 260px),url(mapa/mundo.webp) center top/cover #0a0a17}#mfLogin .box{width:100%;min-height:0;margin-top:150px;padding:28px 20px 24px;border-right:0;border-top:1px solid rgba(201,162,74,.28);border-radius:18px 18px 0 0;justify-content:flex-start}}`;
 
   function buildLogin(msg) {
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);

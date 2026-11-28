@@ -13,7 +13,7 @@
    PICTURE: o tabuleiro 3D é a peça principal e ocupa o palco inteiro
    COLOUR and TYPE: feltro verde, osso, vermelho de dado; Alegreya SC + Alegreya Sans
    LAYOUT: ferramentas à esquerda, palco no centro, dados à direita; empilha abaixo de 900px */
-:root{color-scheme:light dark;--bg:light-dark(#e9e3d4,#0f1512);--panel:light-dark(#fbf8f1,#18211c);--ink:light-dark(#1c211e,#ebe6da);--mute:light-dark(#5d635e,#9ba69e);--line:light-dark(#d6cdb9,#2a3832);--felt:#1f4d3a;--acc:#d6402a;--acc2:light-dark(#fbe6e0,#3a1d17)}
+:root{color-scheme:light dark;--bg:light-dark(#e9e3d4,#0e0f17);--panel:light-dark(#fbf8f1,#181a26);--ink:light-dark(#1c211e,#ebe6da);--mute:light-dark(#5d635e,#a2a5b4);--line:light-dark(#d6cdb9,#2d2f42);--felt:#2a2350;--acc:#d6402a;--acc2:light-dark(#fbe6e0,#3a1d17)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -113,14 +113,14 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 @media(max-width:600px){h1{font-size:22px}.sub{display:none}.hbar{margin-left:0}}
 
 /* menu de entrada */
-.lobby{--lb-ink:#ece4d2;--lb-mute:#9fab9f;--lb-rail:#0a1310;--lb-brass:#c9a24a;--lb-line:rgba(201,162,74,.28);--lb-soft:rgba(236,228,210,.16);position:fixed;inset:0;z-index:20;display:none;overflow:auto;color:var(--lb-ink);background:#070b0a;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif}
+.lobby{--lb-ink:#ece4d2;--lb-mute:#a3a3b8;--lb-rail:#0f0f1e;--lb-brass:#c9a24a;--lb-line:rgba(201,162,74,.28);--lb-soft:rgba(236,228,210,.16);position:fixed;inset:0;z-index:20;display:none;overflow:auto;color:var(--lb-ink);background:#0a0a17;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif}
 .lobby.on{display:block}
-.lb-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#070b0a}
+.lb-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#0a0a17}
 .lb-bg::before{content:"";position:absolute;inset:-6%;background:url(mapa/mundo.webp) center/cover;filter:saturate(1.15) brightness(.92);animation:lbPan 80s ease-in-out infinite alternate}
-.lb-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,10,.96) 0,rgba(7,11,10,.6) 480px,rgba(7,11,10,.08) 62%,rgba(7,11,10,.35)),linear-gradient(0deg,rgba(7,11,10,.85),rgba(7,11,10,0) 34%)}
+.lb-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,20,.96) 0,rgba(9,9,20,.6) 480px,rgba(9,9,20,.08) 62%,rgba(9,9,20,.35)),linear-gradient(0deg,rgba(9,9,20,.85),rgba(9,9,20,0) 34%)}
 @keyframes lbPan{from{transform:translate3d(-2.5%,1.5%,0) scale(1.02)}to{transform:translate3d(2.5%,-1.5%,0) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.lb-bg::before{animation:none}}
-.lb-wrap{position:relative;width:min(460px,100%);min-height:100%;box-sizing:border-box;padding:34px 36px 26px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(180deg,rgba(10,19,16,.97),rgba(10,19,16,.93));border-right:1px solid var(--lb-line);box-shadow:24px 0 60px rgba(0,0,0,.35)}
+.lb-wrap{position:relative;width:min(460px,100%);min-height:100%;box-sizing:border-box;padding:34px 36px 26px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(180deg,rgba(15,15,30,.97),rgba(15,15,30,.93));border-right:1px solid var(--lb-line);box-shadow:24px 0 60px rgba(0,0,0,.35)}
 .lb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lb-head{display:grid;gap:10px}
 .lb-head h2{display:flex;align-items:center;gap:9px;margin:0;font:700 19px/1 "Alegreya SC",Georgia,serif;color:var(--lb-brass);letter-spacing:.01em}
@@ -145,7 +145,7 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 .lb-field.big input{font:700 clamp(32px,3.8vw,46px)/1.08 "Alegreya SC",Georgia,serif}
 .lb-field.quote input{font-style:italic;font-size:17px;color:#d8ceb6}
 .lb-me{display:flex;align-items:center;gap:14px;padding-top:18px;border-top:1px solid var(--lb-line)}
-.lb-me img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#1b2a24;border:2px solid #38e1ff;box-shadow:0 0 0 4px rgba(56,225,255,.12)}
+.lb-me img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#1e1d36;border:2px solid #38e1ff;box-shadow:0 0 0 4px rgba(56,225,255,.12)}
 #lbGM .lb-me{border-top:0;padding-top:6px}#lbGM .lb-me img{border-color:#ff3fd0;box-shadow:0 0 0 4px rgba(255,63,208,.12)}
 .lb-me b{display:block;font-size:18px;line-height:1.2}.lb-me small{color:var(--lb-mute);font-size:14px}
 .lobby .btn{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--lb-soft);background:rgba(236,228,210,.04);color:var(--lb-ink);font:500 15px/1.2 "Alegreya Sans",sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
@@ -171,13 +171,13 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 .lb-char:hover{border-color:var(--lb-brass);background:rgba(201,162,74,.07)}
 .lb-char[aria-disabled=true]{opacity:.45;cursor:default}.lb-char[aria-disabled=true]:hover{border-color:transparent;background:none}
 .lb-char.mine,.lb-char.mine:hover{opacity:1;border-color:rgba(56,225,255,.55);background:rgba(56,225,255,.08)}
-.lb-char .pt{width:78px;height:78px;border-radius:50%;background:#1d2a25 center 16%/cover;display:grid;place-items:center;font:700 30px "Alegreya SC",serif;color:#fff;box-shadow:0 0 0 2px var(--c,#888),0 0 0 5px rgba(10,19,16,.9),0 0 0 6px rgba(201,162,74,.35)}
-.lb-char.mine .pt{box-shadow:0 0 0 2px #38e1ff,0 0 0 5px rgba(10,19,16,.9),0 0 0 7px rgba(56,225,255,.4)}
+.lb-char .pt{width:78px;height:78px;border-radius:50%;background:#1e1d36 center 16%/cover;display:grid;place-items:center;font:700 30px "Alegreya SC",serif;color:#fff;box-shadow:0 0 0 2px var(--c,#888),0 0 0 5px rgba(15,15,30,.9),0 0 0 6px rgba(201,162,74,.35)}
+.lb-char.mine .pt{box-shadow:0 0 0 2px #38e1ff,0 0 0 5px rgba(15,15,30,.9),0 0 0 7px rgba(56,225,255,.4)}
 .lb-char b{font-size:15px;line-height:1.15;color:var(--lb-ink)}.lb-char small{font-size:13px;color:var(--lb-mute)}
 .lb-seats{position:fixed;left:calc(min(460px,100%) + 40px);right:40px;bottom:34px;display:grid;gap:10px;justify-items:start}
 .lb-seats h3{margin:0;font:700 18px/1 "Alegreya SC",serif;color:var(--lb-ink);text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .lb-people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.lb-people li{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(10,19,16,.82);border:1px solid var(--lb-soft);font-size:15px;backdrop-filter:blur(6px)}
+.lb-people li{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(15,15,30,.82);border:1px solid var(--lb-soft);font-size:15px;backdrop-filter:blur(6px)}
 .lb-people li small{color:var(--lb-mute);font-size:13px}
 .lb-people li small::before{content:"";display:inline-block;width:1px;height:12px;margin:0 8px -1px 0;background:var(--lb-soft)}
 .lb-people .sw{width:9px;height:9px;border-radius:50%;flex:none}
@@ -191,7 +191,7 @@ textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;border
 .lb-foot label{display:flex;gap:9px;align-items:center;color:#cfc6b2}
 #lbLoad{margin:0}
 @media (max-width:900px){
- .lb-bg::after{background:linear-gradient(180deg,rgba(7,11,10,.25),rgba(7,11,10,.92) 260px)}
+ .lb-bg::after{background:linear-gradient(180deg,rgba(9,9,20,.25),rgba(9,9,20,.92) 260px)}
  .lb-wrap{width:100%;min-height:0;margin-top:150px;padding:26px 20px 22px;border-right:0;border-top:1px solid var(--lb-line);border-radius:18px 18px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.4)}
  .lb-seats{position:static}
  .lb-seats h3{text-shadow:none}
@@ -390,7 +390,7 @@ body.player .vx-gm{display:none!important}
 <div class="modal" id="mod" role="dialog" aria-modal="true"><div class="box"><h3 id="modT"></h3><div id="modB"></div><div class="acts" id="modA"></div></div></div>
 
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#101815">
+<meta name="theme-color" content="#2a2350">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
@@ -2161,10 +2161,10 @@ const clock=new THREE.Clock();
 /* App de PC: botão de instalar fora do app, ícone próprio dentro dele */
 (function(){
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
- const bg=g.createLinearGradient(0,0,256,256);bg.addColorStop(0,'#16241d');bg.addColorStop(1,'#07100c');g.fillStyle=bg;g.beginPath();g.roundRect(8,8,240,240,48);g.fill();
+ const bg=g.createLinearGradient(0,0,256,256);bg.addColorStop(0,'#241e44');bg.addColorStop(1,'#0b0b18');g.fillStyle=bg;g.beginPath();g.roundRect(8,8,240,240,48);g.fill();
  g.strokeStyle='#d6402a';g.lineWidth=6;g.stroke();
  // mesa hexagonal
- g.save();g.translate(128,150);g.fillStyle='#1f4d3a';g.strokeStyle='#3fd0c0';g.lineWidth=4;g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i;g.lineTo(Math.cos(a)*84,Math.sin(a)*46)}g.closePath();g.fill();g.stroke();g.restore();
+ g.save();g.translate(128,150);g.fillStyle='#2f2858';g.strokeStyle='#c9a24a';g.lineWidth=4;g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i;g.lineTo(Math.cos(a)*84,Math.sin(a)*46)}g.closePath();g.fill();g.stroke();g.restore();
  // torres
  const tw=[[78,70,22],[104,40,26],[136,56,24],[164,82,20]];tw.forEach(([x,h,w],i)=>{const y=150-h-30;const gr=g.createLinearGradient(x,y,x+w,y);gr.addColorStop(0,'#2b3b4f');gr.addColorStop(1,'#101822');g.fillStyle=gr;g.fillRect(x,y,w,h+30);g.fillStyle=i%2?'#ffb347':'#3fd0c0';for(let k=y+8;k<150;k+=10)g.fillRect(x+4,k,w-8,3)});
  // letra
