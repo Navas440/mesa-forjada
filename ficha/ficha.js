@@ -37,7 +37,7 @@
       v += +(f.inc && f.inc[k]) || 0;
       A[k] = Math.min(20, v);
     });
-    const M = {}; AT.forEach(k => (M[k] = mod(A[k])));
+    const M = {}; AT.forEach(k => (M[k] = mod(A[k]) + (+(f.modx && f.modx[k]) || 0)));
     const dv = c ? c.dv : 8;
     let pvMax = dv + M.CON;
     for (let i = 2; i <= lv; i++) pvMax += Math.max(1, Math.floor(dv / 2) + 1 + M.CON);
@@ -85,6 +85,7 @@
   let allSub = null;    // assinatura do mestre (todas)
   let all = {};         // id -> ficha (mestre)
   let regras = { nivel: 1, vc: 2000, metodos: ["padrao", "pontos", "rolagem"] };
+  let prontas = [];
   let saveT = null, saving = false, pendente = false;
   const myPath = () => "fichas/" + (B().myId && B().myId());
   const online = () => !!(B().online && B().online() && B().db && B().db() && B().myId && B().myId());
@@ -119,6 +120,7 @@
         if (s.exists) { const inc = norm(s.data()); if (!me || (inc.at || 0) > (me.at || 0)) { me = inc; if (isOpen() && !editing()) render(); } }
         meLoaded = true; lobby();
       }, () => { meLoaded = true; lobby(); });
+      B().db().doc("mesa/pregens").onSnapshot(s => { prontas = s.exists && Array.isArray((s.data() || {}).list) ? s.data().list : []; if (isOpen()) render(); lobby(); }, () => {});
       B().db().doc("mesa/criacao").onSnapshot(s => { if (s.exists) regras = Object.assign(regras, s.data() || {}); if (isOpen()) render(); }, () => {});
       if (B().isGM && B().isGM()) {
         allSub = B().db().collection("fichas").onSnapshot(q => {
@@ -202,6 +204,7 @@
     return `<div class="fx-wrap"><section class="fx-sec"><h2>Fichas dos jogadores</h2>
       <p class="fx-note">Cada jogador cria a própria ficha quando entra na sala. Só você e o dono veem cada ficha.</p>
       <div class="fx-grid2">${cards || `<p class="fx-note">Nenhum jogador criou ficha ainda. Quando eles entrarem pelo convite, a ficha aparece aqui.</p>`}</div></section>
+      ${prontas.length ? `<section class="fx-sec"><h2>Fichas prontas</h2><p class="fx-note">Os jogadores escolhem uma delas no primeiro passo da criação.</p><div class="fx-grid2">${prontas.map(p => { const k = calc(norm(p)); const quem = Object.keys(all).filter(id => all[id].pronta === (p.pid || p.nome)).map(id => B().nameOf ? B().nameOf(id) : "").filter(Boolean); return `<div class="fx-card fx-pc"><span class="fx-ph">${esc((p.nome || "?")[0])}</span><span><b>${esc(p.nome)}</b><small>${k.c ? esc(k.c.n) : ""} · nível ${k.lv} · PV ${k.pvMax} · CA ${k.ca}</small><small>${quem.length ? "Em uso por " + esc(quem.join(", ")) : "Ainda livre"}</small></span></div>`; }).join("")}</div></section>` : ""}
       <section class="fx-sec"><h2>Regras de criação da campanha</h2>
       <div class="fx-row3"><label class="fx-f">Nível inicial<input type="number" min="1" max="10" data-gmr="nivel" value="${esc(regras.nivel)}"></label>
       <label class="fx-f">VC iniciais<input type="number" min="0" max="100000" step="100" data-gmr="vc" value="${esc(regras.vc)}"></label></div>
@@ -239,8 +242,12 @@
     if (p === 3) { const c = CL[f.classe]; return (c && c.subs.length && f.nivel >= 3 && f.sub == null) ? "Escolha o caminho (subclasse) do seu arquétipo." : true; }
     return true;
   }
+  function prontasBox() {
+    if (!prontas.length) return "";
+    return `<div class="fx-detail"><h3>Já tem personagem nesta campanha?</h3><p class="fx-note">O mestre deixou fichas prontas. Escolha a sua para começar com tudo preenchido.</p><div class="fx-grid2">${prontas.map((p, i) => { const k = calc(norm(p)); return `<div class="fx-card fx-pc">${p.retrato ? `<img src="${esc(p.retrato)}" alt="">` : `<span class="fx-ph">${esc((p.nome || "?")[0])}</span>`}<span><b>${esc(p.nome)}</b><small>${k.c ? esc(k.c.n) : ""}${k.sub ? " · " + esc(k.sub.n.split(" (")[0]) : ""} · nível ${k.lv}</small><button class="fx-btn sm main" data-pronta="${i}">Usar esta ficha</button></span></div>`; }).join("")}</div></div>`;
+  }
   function stIdent(f) {
-    return `<h2>Quem é o seu personagem?</h2>
+    return prontasBox() + `<h2>Quem é o seu personagem?</h2>
       <div class="fx-ident">${portrait(f, true)}
       <div class="fx-col"><label class="fx-f">Nome do personagem<input data-k="nome" maxlength="40" value="${esc(f.nome)}" placeholder="Ex.: Kael Varn"></label>
       <label class="fx-f">Conceito em uma linha<input data-k="conceito" maxlength="90" value="${esc(f.conceito)}" placeholder="Ex.: Ex-segurança da VarnCore que virou ladrão de dados"></label>
@@ -387,6 +394,7 @@
     const extra = [];
     const c = k.c;
     if (c && c.id === "ilusionista") extra.push({ n: "Lâmina de Sombra / Raio Sombrio", atk: k.P + k.M.INT, dmg: "1d8", m: k.M.INT });
+    if (c && c.id === "mar" && k.lv >= 2) { const mm = Math.max(k.M.CAR, k.M.FOR), tia = k.sub && /Tiamat/.test(k.sub.n) && k.lv >= 3; extra.push({ n: "Tridente Líquido (18 m)" + (tia ? " + ácido " + k.M.CAR : ""), atk: k.P + mm, dmg: "1d10", m: mm + (tia ? k.M.CAR : 0) }); }
     if (c && c.id === "anomalia") extra.push({ n: "Pulso de Quasiluz (18 m)", atk: k.P + k.M.CAR, dmg: "1d10", m: k.M.CAR });
     const rows = ws.map(([it]) => { const a = ataque(f, k, it); return { n: it.n, atk: a.atk, dmg: a.dmg, m: a.m }; }).concat(extra);
     if (!rows.length) return `<p class="fx-note">Nenhuma arma no inventário.</p>`;
@@ -484,6 +492,7 @@
     if (d.act === "prev") { f.passo = Math.max(0, f.passo - 1); commit(); render(); return; }
     if (d.act === "next") { f.passo = Math.min(STEPS.length - 1, f.passo + 1); if (f.passo === 4 && f.vc == null) f.vc = +regras.vc || 0; commit(); render(); view.querySelector(".fx-body").scrollTop = 0; return; }
     if (d.act === "finish") { f.criando = false; f.pv = calc(f).pvMax; f.rec = calc(f).recTipo === "pool" ? calc(f).recMax : 0; tab = "ficha"; commit(); render(); toast("Ficha concluída. Boa sorte em Nova Varnhold!"); lobby(); return; }
+    if (d.pronta != null) { const p = prontas[+d.pronta]; if (!p) return; const n = norm(JSON.parse(JSON.stringify(p))); n.criando = false; n.pronta = p.pid || p.nome; me = n; tab = "ficha"; commit(); render(); toast("Ficha de " + n.nome + " pronta para jogar."); lobby(); return; }
     if (d.classe) { if (f.classe !== d.classe) { f.classe = d.classe; f.sub = null; } commit(); render(); return; }
     if (d.sub != null) { f.sub = +d.sub; commit(); render(); return; }
     if (d.metodo) { f.metodo = d.metodo; if (d.metodo === "pontos") AT.forEach(a => (f.base[a] = 8)); else if (d.metodo === "padrao") AT.forEach((a, i) => (f.base[a] = PADRAO[i])); else if (f.rolagem) AT.forEach((a, i) => (f.base[a] = f.rolagem[i])); commit(); render(); return; }
